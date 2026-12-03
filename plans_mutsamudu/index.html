@@ -49,6 +49,12 @@ nav a{color:var(--acc);text-decoration:none}
 nav a:hover{text-decoration:underline}
 .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
 .cols{columns:2 22em;column-gap:32px}
+.btn{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border:1px solid var(--ink);background:var(--card);color:var(--ink);border-radius:4px;cursor:pointer;margin-left:6px}
+.btn:hover{background:var(--line)}
+#tCout input{font:inherit;font-size:16px;width:8.5em;text-align:right;padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+#tCout input:focus{outline:2px solid var(--acc);outline-offset:1px}
+#tCout tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+@media print{#tCout input{border:0;width:auto;padding:0;background:none}.btn{display:none}#cout td,#cout th{padding:.8mm 2mm;font-size:8.5pt}}
 .pr{display:none}
 @page{size:A3 landscape;margin:11mm}
 @media print{
@@ -81,7 +87,7 @@ table{font-size:9pt}th,td{padding:1.5mm 2mm}
 <header class="band"><div class="wrap">
 <h1>Maison familiale R+1 et annexe des grands-parents sur la parcelle 52 × 13 m de N'Tsantsani, Pagé (Mutsamudu)</h1>
 <p class="lead">La maison principale loge un couple et ses cinq enfants. L'annexe T3, au fond du terrain, accueille les grands-parents. Elle est écartée de 3,20 m du pied de la montagne, qui est protégé par un mur de soutènement et un fossé. Le programme des maquettes est recalé sur 52 × 13 m et adapté à Anjouan : soleil au nord, cyclones, séisme, air salin, citerne d'eau de pluie, solaire et séparation réception / famille.</p>
-<nav class="scroll"><a href="#masse">Plan de masse</a><a href="#rdc">RDC</a><a href="#etage">Étage</a><a href="#annexe">Annexe et coupe</a><a href="#montagne">Montagne</a><a href="#facades">Façades</a><a href="#climat">Adaptations Mutsamudu</a><a href="#surfaces">Surfaces</a><a href="#reseaux">Eau et assainissement</a><a href="#valider">À valider</a></nav>
+<nav class="scroll"><a href="#masse">Plan de masse</a><a href="#rdc">RDC</a><a href="#etage">Étage</a><a href="#annexe">Annexe et coupe</a><a href="#montagne">Montagne</a><a href="#facades">Façades</a><a href="#climat">Adaptations Mutsamudu</a><a href="#surfaces">Surfaces</a><a href="#reseaux">Eau et assainissement</a><a href="#cout">Coût fondations</a><a href="#valider">À valider</a></nav>
 <div class="kpis" id="kpis"></div>
 </div></header>
 
@@ -198,6 +204,30 @@ table{font-size:9pt}th,td{padding:1.5mm 2mm}
 <li>Prévoir un circuit secouru (éclairage, réfrigérateur, surpresseur, ventilateurs) et un emplacement pour groupe électrogène.</li>
 </ul>
 </div>
+</div></section>
+
+<section class="band" id="cout" style="padding-top:0"><div class="wrap">
+<h2 id="coutTitre">Lot 1, fondations et dallages</h2>
+<p class="lead" id="coutLead"></p>
+<div class="kpis" id="coutK"></div>
+<p class="note" style="margin-top:12px">Les prix unitaires sont modifiables : remplacez-les par ceux des devis obtenus à Mutsamudu et les totaux se recalculent. <button type="button" id="coutReset" class="btn">Revenir aux prix de départ</button></p>
+<div class="scroll"><table class="stack" id="tCout"><thead><tr><th>N°</th><th>Ouvrage</th><th class="n">Quantité</th><th>Unité</th><th class="n">Prix unitaire (KMF)</th><th class="n">Montant (KMF)</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+<div class="two" style="margin-top:22px">
+<div>
+<h3>Hypothèses de structure retenues</h3>
+<ul>
+<li><b>Maison R+1</b> : ossature en poteaux et poutres en béton armé, avec 27 semelles isolées (environ 1,10 × 1,10 × 0,35 m) fondées à 1,20 m. Elles sont reliées par 155 m de longrines de 25 × 40 cm, comme le demande la règle parasismique.</li>
+<li><b>Annexe</b> de plain-pied : semelles filantes de 0,50 × 0,25 m sous les murs, sur 44 m.</li>
+<li><b>Sol fini à +0,45 m</b> : soubassement en agglos pleins, remblai fait avec les déblais du chantier, hérisson de pierres, film polyane et dallage armé de 10 cm.</li>
+<li><b>Sol supposé portant à 1,20 m</b> (environ 1,5 à 2 bars). C'est l'étude de sol qui fixera la profondeur et la taille réelles des semelles.</li>
+</ul>
+</div>
+<div>
+<h3>Prix de base utilisés</h3>
+<div class="scroll"><table><thead><tr><th>Matériau ou main-d'œuvre</th><th class="n">Prix retenu</th><th>Repère</th></tr></thead><tbody id="tBase"></tbody></table></div>
+</div>
+</div>
+<div class="warn">Il s'agit d'une estimation d'esquisse, à environ ± 20 %. Elle ne remplace pas les devis d'entreprises, et les prix des matériaux à Anjouan varient selon l'arrivée des bateaux. Ne sont pas compris ici : le mur de soutènement et le fossé côté montagne, la fosse septique, la citerne et la clôture. Ils feront partie des lots suivants.</div>
 </div></section>
 
 <section class="band" id="valider" style="padding-top:0"><div class="wrap">
@@ -397,6 +427,49 @@ const F=[
 F.forEach(([id,o])=>{const e=document.getElementById(id);e.setAttribute('viewBox',`-2.4 ${-(o.RZ+1)} ${o.W+5.6} ${o.RZ+3}`);e.setAttribute('font-family','Hanken Grotesk,sans-serif');e.innerHTML=elev(o)});
 }
 
+// estimation lot 1
+{
+const EUR=491.96775;
+const C=[
+['Installation de chantier, implantation, branchement provisoire eau et électricité','ft',1,400000],
+['Décapage de la terre végétale sur 20 cm (mise en dépôt pour le jardin)','m²',400,1000],
+['Fouilles des 27 semelles isolées de la maison, 1,20 m de profondeur','m³',69,5000],
+['Fouilles des longrines de la maison','m³',46,5000],
+['Fouilles des semelles filantes de l\'annexe','m³',25,5000],
+['Béton de propreté de 5 cm sous les semelles','m³',2.9,70000],
+['Béton armé des semelles isolées (350 kg/m³, environ 60 kg d\'acier/m³)','m³',10.7,155000],
+['Béton armé des semelles filantes de l\'annexe','m³',5.5,155000],
+['Béton armé des amorces de poteaux 25 × 25','m³',1.9,250000],
+['Béton armé des longrines 25 × 40 et du chaînage bas de l\'annexe (environ 120 kg/m³)','m³',17.3,250000],
+['Maçonnerie de soubassement en agglos pleins de 20','m²',93,17000],
+['Arase étanche sur le soubassement','ml',199,2500],
+['Remblai compacté avec les déblais (autour des fondations et sous le dallage)','m³',146,3000],
+['Traitement anti-termites du sol','m²',295,1500],
+['Hérisson de pierres volcaniques de 20 cm','m²',295,4000],
+['Film polyane sous le dallage','m²',295,600],
+['Dallage en béton armé de 10 cm sur treillis soudé, maison et annexe','m²',295,13000],
+['Parement en moellons de basalte du soubassement','m²',44,15000]];
+const B=[['Ciment 50 kg, livré Mutsamudu','5 500 KMF le sac','3 625 KMF le sac départ Cementis (déc. 2025) ; 6 777 KMF (CAHF 2024) ; plus le transport vers Anjouan'],
+['Acier HA façonné','900 KMF/kg','Hypothèse : import autour de 590 USD/t avant frais, taxes et transport'],
+['Sable','22 000 KMF/m³','Environ 178 € les 4 m³ chez un fournisseur en ligne comorien'],
+['Gravier','19 000 KMF/m³','Environ 150 € les 4 m³, même source'],
+['Agglo creux de 15','630 KMF','Environ 1,28 € pièce, même source'],
+['Maçon / manœuvre','10 000 à 15 000 / 5 000 à 7 000 KMF par jour','Hypothèse à confirmer avec les artisans locaux']];
+document.getElementById('tBase').innerHTML=B.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="note">${r[2]}</td></tr>`).join('');
+const fmt=n=>Math.round(n).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g,' ');
+const tb=document.querySelector('#tCout tbody'),tf=document.querySelector('#tCout tfoot');
+let pu=C.map(r=>r[3]);
+try{const sv=JSON.parse(localStorage.getItem('puFond')||'null');if(Array.isArray(sv)&&sv.length===C.length)pu=sv.map(Number)}catch(e){}
+tb.innerHTML=C.map((r,i)=>`<tr><td>1.${i+1}</td><td>${r[0]}</td><td class="n">${String(r[2]).replace('.',',')}</td><td>${r[1]}</td><td class="n"><input id="pu${i}" type="number" min="0" step="100" inputmode="numeric" aria-label="Prix unitaire ligne 1.${i+1}"></td><td class="n" id="mt${i}"></td></tr>`).join('');
+function calc(){let t=0;C.forEach((r,i)=>{const m=r[2]*pu[i];t+=m;document.getElementById('mt'+i).textContent=fmt(m)});
+  const a=t*1.1;
+  tf.innerHTML=`<tr><td></td><td>Total lot 1 hors aléas</td><td></td><td></td><td></td><td class="n">${fmt(t)}</td></tr><tr><td></td><td>Aléas de fondation, 10 % (roche, sol plus profond, eau)</td><td></td><td></td><td></td><td class="n">${fmt(t*.1)}</td></tr><tr><td></td><td>Total lot 1 avec aléas</td><td></td><td></td><td></td><td class="n">${fmt(a)}</td></tr>`;
+  document.getElementById('coutK').innerHTML=[[fmt(a)+' KMF','lot 1 avec 10 % d\'aléas'],['≈ '+fmt(a/EUR)+' €','au taux fixe 1 € = 491,968 KMF'],[(a*.8/1e6).toFixed(1).replace('.',',')+' à '+(a*1.2/1e6).toFixed(1).replace('.',',')+' M','fourchette en millions de KMF à ± 20 %'],[fmt(a/295)+' KMF','par m² de dallage réalisé']].map(k=>`<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+  document.getElementById('coutLead').textContent=`Les fondations, soubassements et dallages de la maison et de l'annexe coûtent environ ${fmt(a)} KMF, soit près de ${fmt(Math.round(a/EUR/100)*100)} €, aléas compris. Le béton armé des longrines et des semelles et le dallage pèsent à eux seuls plus de la moitié du lot.`}
+C.forEach((r,i)=>{const e=document.getElementById('pu'+i);e.value=pu[i];e.addEventListener('input',()=>{pu[i]=Math.max(0,Number(e.value)||0);try{localStorage.setItem('puFond',JSON.stringify(pu))}catch(x){}calc()})});
+document.getElementById('coutReset').addEventListener('click',()=>{pu=C.map(r=>r[3]);C.forEach((r,i)=>document.getElementById('pu'+i).value=pu[i]);try{localStorage.removeItem('puFond')}catch(x){}calc()});
+calc();
+}
 // coupe en long
 {let s=DEFS+`<rect x="-1.5" y="-10" width="60.5" height="12.6" fill="#fff"/>`;const z=v=>-v;
  const g=x=>x<52?x*0.035:1.82+(x-52)**1.3*0.55;
