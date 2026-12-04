@@ -98,7 +98,7 @@ table{font-size:9pt}th,td{padding:1.2mm 2mm}
 <ul>
 <li><b>Les voisins ont des fenêtres et des claustras qui donnent sur la parcelle.</b> Placer le patio au fond, face à ces ouvertures, leur garde de l'air et de la lumière, et facilite l'accord avec eux.</li>
 <li><b>Un tas de moellons de basalte</b>, issu de l'ancienne construction, est réutilisable pour le hérisson, les remblais et le soubassement.</li>
-<li><b>Terrain à peu près plat</b>, mais encombré de déchets plastiques et de gravats à évacuer avant l'implantation.</li>
+<li><b>Terrain plat, en ville, entouré de maisons</b> : pas de colline ni de ruissellement venant de l'amont, mais un terrain encombré de déchets plastiques et de gravats à évacuer avant l'implantation.</li>
 </ul>
 </div>
 <div class="warn"><b>Dimensions supposées : 6,50 m de façade sur 10,00 m de profondeur, soit environ 65 m².</b> Je les ai estimées d'après les blocs visibles sur les photos (40 × 20 cm). Le plan devra être recalé sur le relevé exact du terrain.</div>
@@ -117,11 +117,11 @@ table{font-size:9pt}th,td{padding:1.2mm 2mm}
 </div></section>
 
 <section class="band" id="coupe" style="padding-top:0"><div class="wrap">
-<h2>Coupe et façade sur rue : un patio qui fait cheminée, une façade de médina</h2>
+<h2>Coupe et façade sur rue : un patio qui fait cheminée, une façade de quartier urbain</h2>
 <div class="two">
 <div><p>L'air entre par les fenêtres sur rue, traverse les pièces et remonte par le patio, ouvert sur le ciel. Sous le magasin, une citerne de 10 m³ recueille l'eau du toit-terrasse. La fosse septique est à l'avant, pour pouvoir la vidanger depuis la rue.</p>
 <div class="sheet"><div class="scroll"><svg id="svgC" role="img" aria-label="Coupe longitudinale"></svg></div><div class="cart"><span><b>Coupe A-A</b>, à travers le magasin et le patio</span><span class="pr">Échelle 1/100</span></div></div></div>
-<div><p>La façade suit les codes de la vieille ville : porte en bois sculpté pour le logement, garde-corps et claustras aux étages, acrotère ajouré. Un auvent de 0,60 m abrite la vitrine et les clients de la pluie, sans déborder sur la ruelle.</p>
+<div><p>La façade s'aligne sur les maisons voisines de la rue : vitrine et rideau métallique pour le magasin, porte séparée pour le logement, balcons avec garde-corps et claustras aux étages, acrotère ajouré. Un auvent de 0,60 m abrite la vitrine et les clients de la pluie.</p>
 <div class="sheet"><div class="scroll"><svg id="svgF" role="img" aria-label="Façade sur rue"></svg></div><div class="cart"><span><b>Façade sur rue</b>, voisins en pointillé</span><span class="pr">Échelle 1/100</span></div></div></div>
 </div>
 </div></section>
@@ -263,10 +263,10 @@ const A=[
 ['Coupures d\'eau et d\'électricité','Citerne de 10 m³ sous le magasin, alimentée par le toit-terrasse, avec surpresseur et réservoir de 1 m³ en toiture. Panneaux solaires sur la terrasse arrière, batteries dans la buanderie.'],
 ['Pas d\'égout public','Fosse septique pour 6 usagers (3,45 × 1,50 m extérieur, d\'après votre plan type), placée à l\'avant pour la vidange depuis la rue. Puisard sous le patio, à plus de 3 m de la citerne. À remplacer par un raccordement s\'il existe un réseau dans la rue.'],
 ['Commerce et vie privée','Porte du logement séparée de la vitrine. Le magasin a sa réserve et son WC, et le logement commence à l\'étage. Les chambres sont au 2e, loin du bruit de la rue.'],
-['Vieille ville et voisinage','Hauteur proche des voisins, porte en bois sculpté, garde-corps et claustras, acrotère ajouré, enduit à la chaux possible. Le patio au fond garde de l\'air aux fenêtres voisines qui donnent sur la parcelle.'],
-['Chantier en ruelle étroite','Béton fait sur place, matériaux portés à la main. On réutilise les moellons de basalte du terrain pour le hérisson et le soubassement, et on évacue les déchets plastiques avant de commencer.']];
+['Quartier urbain dense','Hauteur proche des maisons voisines (R+2 / R+3), façade alignée sur la rue, garde-corps et claustras qui protègent l\'intimité face aux vis-à-vis. Le patio au fond garde de l\'air aux fenêtres voisines qui donnent sur la parcelle.'],
+['Chantier entre deux maisons','Pas de place pour stocker : livraisons au fur et à mesure, béton fait sur place, protection des maisons voisines pendant les travaux. On réutilise les moellons de basalte du terrain pour le hérisson et le soubassement, et on évacue les déchets plastiques avant de commencer.']];
 document.getElementById('tA').innerHTML=A.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('');
-document.getElementById('lV').innerHTML=['Mesurer la parcelle (largeur sur rue, profondeur, angles) et repérer le nord : tout le plan est à recaler dessus.','Vérifier à qui appartiennent les murs du fond et des côtés, et leur état. Les vieux murs en moellons fissurés peuvent nécessiter une démolition partielle ou un étaiement.','Parler aux voisins dont les fenêtres donnent sur la parcelle, et vérifier les règles de la mairie de Mutsamudu (hauteur, vues, protection de la vieille ville).','Largeur de la rue et accès : livraison des matériaux, passage d\'un camion de vidange ou d\'une pompe.','Existence d\'un réseau d\'eau, d\'électricité et d\'assainissement dans la rue.','Étude de sol, puis calcul de la structure par un ingénieur, pour un R+2 avec terrasse, et éventuellement un niveau de plus plus tard.'].map(t=>`<li>${t}</li>`).join('');
+document.getElementById('lV').innerHTML=['Mesurer la parcelle (largeur sur rue, profondeur, angles) et repérer le nord : tout le plan est à recaler dessus.','Vérifier à qui appartiennent les murs du fond et des côtés, et leur état. Les vieux murs en moellons fissurés peuvent nécessiter une démolition partielle ou un étaiement.','Parler aux voisins dont les fenêtres donnent sur la parcelle, et vérifier les règles de la mairie de Mutsamudu (hauteur autorisée, alignement sur rue, vues sur les voisins).','Largeur de la rue et accès : livraison des matériaux, passage d\'un camion de vidange ou d\'une pompe.','Existence d\'un réseau d\'eau, d\'électricité et d\'assainissement dans la rue.','Étude de sol, puis calcul de la structure par un ingénieur, pour un R+2 avec terrasse, et éventuellement un niveau de plus plus tard.'].map(t=>`<li>${t}</li>`).join('');
 }
 </script>
 </body>
