@@ -155,11 +155,12 @@ table{font-size:9pt}th,td{padding:1.2mm 2mm}
 <section class="band" id="cout" style="padding-top:0"><div class="wrap">
 <h2 id="coutTitre">Estimation du coût des travaux</h2>
 <div class="seg" role="group" aria-label="Scénario"><button type="button" class="btn" data-s="1" aria-pressed="true">Phase 1 : magasin + 1er étage</button><button type="button" class="btn" data-s="0" aria-pressed="false">Bâtiment complet R+2</button></div>
+<div class="seg" role="group" aria-label="Devise"><button type="button" class="btn cur" data-c="1" aria-pressed="true">Euros (€)</button><button type="button" class="btn cur" data-c="0" aria-pressed="false">Francs comoriens (KMF)</button></div>
 <p class="lead" id="coutLead"></p>
 <div class="kpis" id="coutK"></div>
 <div class="two" style="margin-top:22px">
 <div>
-<h3>Comparaison par lot (KMF, aléas non compris)</h3>
+<h3 id="cmpT">Comparaison par lot</h3>
 <div class="scroll"><table id="tLots"><thead><tr><th>Lot</th><th class="n">Phase 1</th><th class="n">Phase 2 (reste)</th><th class="n">Complet</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
 <h3>Ce que comprend la phase 1</h3>
 <ul>
@@ -181,12 +182,12 @@ table{font-size:9pt}th,td{padding:1.2mm 2mm}
 <li><b>Phase 2 :</b> faire deux chantiers coûte un peu plus cher qu'un seul : nouvelle installation de chantier, étanchéité provisoire perdue, reprise des aciers en attente. Ce surcoût est compté dans la phase 2.</li>
 </ul>
 <h3>Prix de base retenus</h3>
-<div class="scroll"><table><thead><tr><th>Matériau</th><th class="n">Prix retenu</th></tr></thead><tbody>
-<tr><td>Ciment 50 kg livré</td><td class="n">5 500 KMF</td></tr>
-<tr><td>Acier HA façonné</td><td class="n">900 KMF/kg</td></tr>
-<tr><td>Sable / gravier</td><td class="n">22 000 / 19 000 KMF/m³</td></tr>
-<tr><td>Agglo creux de 15</td><td class="n">630 KMF</td></tr>
-<tr><td>Maçon / manœuvre par jour</td><td class="n">10 000-15 000 / 5 000-7 000 KMF</td></tr>
+<div class="scroll"><table><thead><tr><th>Matériau</th><th class="n">KMF</th><th class="n">€</th></tr></thead><tbody>
+<tr><td>Ciment 50 kg livré</td><td class="n">5 500</td><td class="n">11,18</td></tr>
+<tr><td>Acier HA façonné, par kg</td><td class="n">900</td><td class="n">1,83</td></tr>
+<tr><td>Sable / gravier, par m³</td><td class="n">22 000 / 19 000</td><td class="n">44,72 / 38,62</td></tr>
+<tr><td>Agglo creux de 15</td><td class="n">630</td><td class="n">1,28</td></tr>
+<tr><td>Maçon / manœuvre par jour</td><td class="n">10 000-15 000 / 5 000-7 000</td><td class="n">20-30 / 10-14</td></tr>
 </tbody></table></div>
 <p class="note">Ce sont les mêmes bases que pour l'estimation des fondations de la villa de N'Tsantsani. La main-d'œuvre et les finitions sont des hypothèses, à remplacer par les devis.</p>
 </div>
@@ -194,7 +195,7 @@ table{font-size:9pt}th,td{padding:1.2mm 2mm}
 <div id="cout2">
 <h3 style="margin-top:26px" id="detT">Détail par ouvrage</h3>
 <p class="note">Les prix unitaires sont modifiables : remplacez-les par ceux des devis obtenus à Mutsamudu, les totaux des deux scénarios se recalculent. <button type="button" id="coutReset" class="btn">Revenir aux prix de départ</button></p>
-<div class="scroll"><table class="stack" id="tCout"><thead><tr><th>N°</th><th>Ouvrage</th><th class="n">Quantité</th><th>Unité</th><th class="n">Prix unitaire (KMF)</th><th class="n">Montant (KMF)</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+<div class="scroll"><table class="stack" id="tCout"><thead><tr><th>N°</th><th>Ouvrage</th><th class="n">Quantité</th><th>Unité</th><th class="n" id="hPU">Prix unitaire</th><th class="n" id="hMT">Montant</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
 </div>
 </div></section>
 
@@ -409,37 +410,42 @@ const fq=q=>String(Math.round(q*100)/100).replace('.',',');
 // surcoût de faire en deux chantiers : seconde installation, étanchéité provisoire perdue, reprise des attentes
 const SUR=[['Seconde installation de chantier et échafaudages',650000],['Reprise des aciers en attente et raccords de béton',300000]];
 const tb=document.querySelector('#tCout tbody'),tf=document.querySelector('#tCout tfoot');
-let pu=C.map(r=>r[3]),S=1;
+let pu=C.map(r=>r[3]),S=1,E=1;
+const M=n=>E?fmt(n/EUR)+' €':fmt(n)+' KMF',V=n=>E?fmt(n/EUR):fmt(n),U=()=>E?'€':'KMF';
 try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(sv)&&sv.length===C.length)pu=sv.map(Number)}catch(e){}
 function build(){let h='',k=0;
   LOTS.forEach((l,i)=>{h+=`<tr class="lot"><td>${i}</td><td colspan="5">${l[0]}</td></tr>`;
     l[1].forEach((r,j)=>{const q=S?r[4]:r[2];const hide=q===0?' style="display:none"':'';
-      h+=`<tr${hide}><td>${i}.${j+1}</td><td>${r[0]}</td><td class="n">${fq(q)}</td><td>${r[1]}</td><td class="n"><input id="pu${k}" type="number" min="0" step="500" inputmode="numeric" aria-label="Prix unitaire ligne ${i}.${j+1}"></td><td class="n" id="mt${k}"></td></tr>`;k++});
+      h+=`<tr${hide}><td>${i}.${j+1}</td><td>${r[0]}</td><td class="n">${fq(q)}</td><td>${r[1]}</td><td class="n"><input id="pu${k}" type="number" min="0" step="any" inputmode="decimal" aria-label="Prix unitaire ligne ${i}.${j+1}"></td><td class="n" id="mt${k}"></td></tr>`;k++});
     h+=`<tr class="st"><td></td><td>Sous-total lot ${i}</td><td></td><td></td><td></td><td class="n" id="st${i}"></td></tr>`});
   tb.innerHTML=h;
-  C.forEach((r,i)=>{const e=document.getElementById('pu'+i);e.value=pu[i];e.addEventListener('input',()=>{pu[i]=Math.max(0,Number(e.value)||0);try{localStorage.setItem(KEY,JSON.stringify(pu))}catch(x){}calc()})});
+  C.forEach((r,i)=>{const e=document.getElementById('pu'+i);e.value=E?Math.round(pu[i]/EUR*100)/100:pu[i];e.addEventListener('input',()=>{pu[i]=Math.max(0,Number(e.value)||0)*(E?EUR:1);try{localStorage.setItem(KEY,JSON.stringify(pu))}catch(x){}calc()})});
   calc()}
 function calc(){const lF=LOTS.map(()=>0),l1=LOTS.map(()=>0);
-  C.forEach((r,i)=>{lF[r[5]]+=r[2]*pu[i];l1[r[5]]+=r[4]*pu[i];document.getElementById('mt'+i).textContent=fmt((S?r[4]:r[2])*pu[i])});
-  const L=S?l1:lF;L.forEach((v,i)=>document.getElementById('st'+i).textContent=fmt(v));
+  C.forEach((r,i)=>{lF[r[5]]+=r[2]*pu[i];l1[r[5]]+=r[4]*pu[i];document.getElementById('mt'+i).textContent=V((S?r[4]:r[2])*pu[i])});
+  const L=S?l1:lF;L.forEach((v,i)=>document.getElementById('st'+i).textContent=V(v));
+  document.getElementById('hPU').textContent='Prix unitaire ('+U()+')';document.getElementById('hMT').textContent='Montant ('+U()+')';document.getElementById('cmpT').textContent='Comparaison par lot ('+U()+')';
   const tF=lF.reduce((a,b)=>a+b,0),t1=l1.reduce((a,b)=>a+b,0);
   const prov=C.filter(r=>r[2]===0).reduce((a,r)=>a+r[4]*pu[C.indexOf(r)],0);// ouvrages provisoires de la phase 1
   const sur=SUR.reduce((a,x)=>a+x[1],0);
   const t2=tF-t1+prov+sur;// reste : complet - phase 1 + ce qui est perdu ou refait
   const a1=t1*1.1,a2=t2*1.1,aF=tF*1.1;const t=S?t1:tF,a=S?a1:aF;
-  tf.innerHTML=`<tr><td></td><td>Total hors aléas</td><td></td><td></td><td></td><td class="n">${fmt(t)}</td></tr><tr><td></td><td>Aléas, 10 %</td><td></td><td></td><td></td><td class="n">${fmt(t*.1)}</td></tr><tr><td></td><td>Total avec aléas</td><td></td><td></td><td></td><td class="n">${fmt(a)}</td></tr>`;
-  document.querySelector('#tLots tbody').innerHTML=LOTS.map((l,i)=>{const r2=lF[i]-l1[i]+C.filter(r=>r[5]===i&&r[2]===0).reduce((s,r)=>s+r[4]*pu[C.indexOf(r)],0);return `<tr><td>${i}. ${l[0]}</td><td class="n">${fmt(l1[i])}</td><td class="n">${fmt(r2)}</td><td class="n">${fmt(lF[i])}</td></tr>`}).join('')
-    +`<tr><td>Surcoût des deux chantiers (installation, reprises)</td><td class="n">0</td><td class="n">${fmt(sur)}</td><td class="n">0</td></tr>`;
-  document.querySelector('#tLots tfoot').innerHTML=`<tr><td>Total hors aléas</td><td class="n">${fmt(t1)}</td><td class="n">${fmt(t2)}</td><td class="n">${fmt(tF)}</td></tr><tr><td>Total avec aléas de 10 %</td><td class="n">${fmt(a1)}</td><td class="n">${fmt(a2)}</td><td class="n">${fmt(aF)}</td></tr><tr><td>En euros, aléas compris</td><td class="n">${fmt(a1/EUR)}</td><td class="n">${fmt(a2/EUR)}</td><td class="n">${fmt(aF/EUR)}</td></tr>`;
-  const m=x=>(x/1e6).toFixed(0);
-  document.getElementById('coutK').innerHTML=(S?[[fmt(a1)+' KMF','phase 1, aléas compris'],['≈ '+fmt(Math.round(a1/EUR/100)*100)+' €','au taux fixe 1 € = 491,968 KMF'],[m(a1*.8)+' à '+m(a1*1.2)+' M KMF','fourchette à ± 20 %'],[fmt(a2)+' KMF','reste pour la phase 2 (2e étage, terrasse)'],[fmt(a1+a2-aF)+' KMF','surcoût de construire en deux fois']]
-    :[[fmt(aF)+' KMF','bâtiment complet, aléas compris'],['≈ '+fmt(Math.round(aF/EUR/100)*100)+' €','au taux fixe 1 € = 491,968 KMF'],[m(aF*.8)+' à '+m(aF*1.2)+' M KMF','fourchette à ± 20 %'],[fmt(aF/188)+' KMF','par m² construit (environ 188 m²)'],[fmt(a1)+' KMF','dont phase 1 si l\'on construit en deux fois']]).map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  tf.innerHTML=`<tr><td></td><td>Total hors aléas</td><td></td><td></td><td></td><td class="n">${V(t)}</td></tr><tr><td></td><td>Aléas, 10 %</td><td></td><td></td><td></td><td class="n">${V(t*.1)}</td></tr><tr><td></td><td>Total avec aléas</td><td></td><td></td><td></td><td class="n">${V(a)}</td></tr>`;
+  document.querySelector('#tLots tbody').innerHTML=LOTS.map((l,i)=>{const r2=lF[i]-l1[i]+C.filter(r=>r[5]===i&&r[2]===0).reduce((s,r)=>s+r[4]*pu[C.indexOf(r)],0);return `<tr><td>${i}. ${l[0]}</td><td class="n">${V(l1[i])}</td><td class="n">${V(r2)}</td><td class="n">${V(lF[i])}</td></tr>`}).join('')
+    +`<tr><td>Surcoût des deux chantiers (installation, reprises)</td><td class="n">0</td><td class="n">${V(sur)}</td><td class="n">0</td></tr>`;
+  document.querySelector('#tLots tfoot').innerHTML=`<tr><td>Total hors aléas</td><td class="n">${V(t1)}</td><td class="n">${V(t2)}</td><td class="n">${V(tF)}</td></tr><tr><td>Total avec aléas de 10 %</td><td class="n">${V(a1)}</td><td class="n">${V(a2)}</td><td class="n">${V(aF)}</td></tr><tr><td>${E?'En francs comoriens':'En euros'}, aléas compris</td><td class="n">${E?fmt(a1):fmt(a1/EUR)}</td><td class="n">${E?fmt(a2):fmt(a2/EUR)}</td><td class="n">${E?fmt(aF):fmt(aF/EUR)}</td></tr>`;
+  const r=x=>E?fmt(Math.round(x/EUR/100)*100)+' €':fmt(Math.round(x/1e5)*1e5)+' KMF';
+  const o=x=>E?'≈ '+fmt(Math.round(x/1e5)*1e5)+' KMF':'≈ '+fmt(Math.round(x/EUR/100)*100)+' €';
+  const fr=x=>E?fmt(Math.round(x*.8/EUR/1000)*1000)+' à '+fmt(Math.round(x*1.2/EUR/1000)*1000)+' €':(x*.8/1e6).toFixed(0)+' à '+(x*1.2/1e6).toFixed(0)+' M KMF';
+  document.getElementById('coutK').innerHTML=(S?[[M(a1),'phase 1, aléas compris'],[o(a1),'au taux fixe 1 € = 491,968 KMF'],[fr(a1),'fourchette à ± 20 %'],[M(a2),'reste pour la phase 2 (2e étage, terrasse)'],[M(a1+a2-aF),'surcoût de construire en deux fois']]
+    :[[M(aF),'bâtiment complet, aléas compris'],[o(aF),'au taux fixe 1 € = 491,968 KMF'],[fr(aF),'fourchette à ± 20 %'],[M(aF/188),'par m² construit (environ 188 m²)'],[M(a1),'dont phase 1 si l\'on construit en deux fois']]).map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
   document.getElementById('coutTitre').textContent=S?'Coût de la phase 1 : magasin et 1er étage':'Coût du bâtiment complet R+2';
   document.getElementById('detT').textContent=S?'Détail par ouvrage, phase 1':'Détail par ouvrage, bâtiment complet';
   document.getElementById('coutLead').textContent=S
-    ?`Le magasin et le 1er étage terminés, sur des fondations et des poteaux prévus pour le R+2, coûtent environ ${fmt(Math.round(a1/1e5)*1e5)} KMF, soit près de ${fmt(Math.round(a1/EUR/1000)*1000)} €, aléas compris. C'est ${Math.round(a1/aF*100)} % du bâtiment complet, pour environ 60 % de la surface : les fondations, la citerne et la fosse sont payées en entier dès la phase 1. Le 2e étage et la terrasse coûteront ensuite environ ${fmt(Math.round(a2/1e5)*1e5)} KMF.`
-    :`Le bâtiment complet, construit en une seule fois, du nettoyage du terrain aux peintures, coûte environ ${fmt(Math.round(aF/1e5)*1e5)} KMF, soit près de ${fmt(Math.round(aF/EUR/1000)*1000)} €, aléas compris. Construit en deux fois, il coûterait environ ${fmt(Math.round((a1+a2)/1e5)*1e5)} KMF.`}
-document.querySelectorAll('.seg .btn').forEach(bt=>bt.addEventListener('click',()=>{S=Number(bt.dataset.s);document.querySelectorAll('.seg .btn').forEach(x=>x.setAttribute('aria-pressed',x===bt));build()}));
+    ?`Le magasin et le 1er étage terminés, sur des fondations et des poteaux prévus pour le R+2, coûtent environ ${r(a1)} (${o(a1).slice(2)}), aléas compris. C'est ${Math.round(a1/aF*100)} % du bâtiment complet, pour environ 63 % de la surface : les fondations, la citerne et la fosse sont payées en entier dès la phase 1. Le 2e étage et la terrasse coûteront ensuite environ ${r(a2)}.`
+    :`Le bâtiment complet, construit en une seule fois, du nettoyage du terrain aux peintures, coûte environ ${r(aF)} (${o(aF).slice(2)}), aléas compris. Construit en deux fois, il coûterait environ ${r(a1+a2)}.`}
+document.querySelectorAll('.seg .btn.cur').forEach(bt=>bt.addEventListener('click',()=>{E=Number(bt.dataset.c);document.querySelectorAll('.seg .btn.cur').forEach(x=>x.setAttribute('aria-pressed',x===bt));build()}));
+document.querySelectorAll('.seg .btn[data-s]').forEach(bt=>bt.addEventListener('click',()=>{S=Number(bt.dataset.s);document.querySelectorAll('.seg .btn[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===bt));build()}));
 document.getElementById('coutReset').addEventListener('click',()=>{pu=C.map(r=>r[3]);try{localStorage.removeItem(KEY)}catch(x){}build()});
 build();
 }
