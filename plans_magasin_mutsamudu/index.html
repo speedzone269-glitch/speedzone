@@ -51,11 +51,18 @@ ul{margin:0 0 12px;padding-left:20px}li{margin:3px 0}
 nav.scroll{display:flex;gap:18px;white-space:nowrap;font-size:15px;padding-top:6px}
 nav a{color:var(--acc);text-decoration:none}
 nav a:hover{text-decoration:underline}
+#tCout input{font:inherit;font-size:15px;width:7.5em;text-align:right;padding:5px 7px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+#tCout input:focus{outline:2px solid var(--acc);outline-offset:1px}
+#tCout tr.lot td{font-weight:700;background:var(--bg);border-bottom:2px solid var(--ink);padding-top:14px}
+#tCout tr.st td{font-weight:700}
+#tCout tfoot td,#tLots tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+.btn{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);cursor:pointer}
+.bar{display:inline-block;height:8px;background:var(--acc);border-radius:2px;vertical-align:middle}
 .pr{display:none}
 @media(max-width:860px){.grid2,.two{grid-template-columns:minmax(0,1fr)}.photos{grid-template-columns:minmax(0,1fr)}.photos img{height:auto}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700}}
 @page{size:A3 landscape;margin:11mm}
-@media print{
+@media print{#tCout input{border:0;width:auto;padding:0;background:none}.btn{display:none}#tCout td,#tCout th{padding:.25mm 2mm;font-size:7.5pt;line-height:1.25}#tCout tr.lot td{padding-top:1.5mm}#tCout tfoot{display:table-row-group}#cout2{break-before:page}
 :root{color-scheme:light}
 body{background:#fff;color:#171716;font-size:10.5pt}
 nav,.sc{display:none}.pr{display:inline}
@@ -78,7 +85,7 @@ table{font-size:9pt}th,td{padding:1.2mm 2mm}
 <header class="band"><div class="wrap">
 <h1>Magasin au rez-de-chaussée et logement pour 4 personnes au-dessus, sur une parcelle étroite de Mutsamudu</h1>
 <p class="lead">La parcelle n'a qu'une façade, sur la rue, et des murs voisins sur trois côtés. La maison monte donc en R+2 avec un toit-terrasse, comme les bâtiments voisins. Un patio au fond apporte la lumière et l'air aux pièces arrière. Le magasin occupe tout l'avant du rez-de-chaussée, et le logement a sa propre porte sur la rue.</p>
-<nav class="scroll"><a href="#terrain">Terrain</a><a href="#plans">Plans</a><a href="#coupe">Coupe et façade</a><a href="#adapt">Adaptations</a><a href="#surfaces">Surfaces</a><a href="#valider">À valider</a></nav>
+<nav class="scroll"><a href="#terrain">Terrain</a><a href="#plans">Plans</a><a href="#coupe">Coupe et façade</a><a href="#adapt">Adaptations</a><a href="#surfaces">Surfaces</a><a href="#valider">À valider</a><a href="#cout">Coût</a></nav>
 <div class="kpis" id="kpis"></div>
 </div></header>
 
@@ -141,6 +148,43 @@ table{font-size:9pt}th,td{padding:1.2mm 2mm}
 <h2>Points à valider</h2>
 <div class="warn">Esquisse à recaler sur un relevé du terrain. La structure doit être calculée par un ingénieur, avec les règles parasismiques et anticycloniques.</div>
 <ul id="lV"></ul>
+</div>
+</div></section>
+
+<section class="band" id="cout" style="padding-top:0"><div class="wrap">
+<h2>Estimation du coût des travaux</h2>
+<p class="lead" id="coutLead"></p>
+<div class="kpis" id="coutK"></div>
+<div class="two" style="margin-top:22px">
+<div>
+<h3>Répartition par lot</h3>
+<div class="scroll"><table id="tLots"><thead><tr><th>Lot</th><th class="n">Montant (KMF)</th><th class="n">€</th><th>Part</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+</div>
+<div>
+<h3>Hypothèses</h3>
+<ul>
+<li><b>Quantités tirées du plan</b>, sur un terrain supposé de 6,50 × 10,00 m. Si les mesures réelles changent, les montants changent dans la même proportion.</li>
+<li><b>Structure :</b> 12 poteaux sur semelles de 1,20 × 1,20 m, dont certaines excentrées le long des voisins, reliées par des longrines. Dalles pleines de 15 cm sur 3 niveaux et 3 volées d'escalier en béton armé. À confirmer par l'ingénieur.</li>
+<li><b>Murs propres le long des voisins</b> (environ 250 m² d'agglos de 15) : l'économie est possible seulement si les murs voisins sont sains et si leurs propriétaires donnent leur accord écrit. Les vieux murs du fond, eux, ne peuvent pas servir.</li>
+<li><b>Finitions de niveau moyen :</b> carrelage local, menuiseries en aluminium, sanitaires simples. Le mobilier, l'électroménager et l'aménagement du magasin (étagères, comptoir) ne sont pas compris.</li>
+<li><b>Prix livrés à Mutsamudu</b>, main-d'œuvre comprise. Un chantier en ville coûte un peu plus cher : livraisons fractionnées et évacuation des déblais par camion.</li>
+<li><b>Aléas de 10 %</b>, pour l'état des murs voisins, le sol et la hausse des prix.</li>
+</ul>
+<h3>Prix de base retenus</h3>
+<div class="scroll"><table><thead><tr><th>Matériau</th><th class="n">Prix retenu</th></tr></thead><tbody>
+<tr><td>Ciment 50 kg livré</td><td class="n">5 500 KMF</td></tr>
+<tr><td>Acier HA façonné</td><td class="n">900 KMF/kg</td></tr>
+<tr><td>Sable / gravier</td><td class="n">22 000 / 19 000 KMF/m³</td></tr>
+<tr><td>Agglo creux de 15</td><td class="n">630 KMF</td></tr>
+<tr><td>Maçon / manœuvre par jour</td><td class="n">10 000-15 000 / 5 000-7 000 KMF</td></tr>
+</tbody></table></div>
+<p class="note">Ce sont les mêmes bases que pour l'estimation des fondations de la villa de N'Tsantsani. Les prix de la main-d'œuvre et des finitions sont des hypothèses, à remplacer par les devis.</p>
+</div>
+</div>
+<div id="cout2">
+<h3 style="margin-top:26px">Détail par ouvrage</h3>
+<p class="note">Les prix unitaires sont modifiables : remplacez-les par ceux des devis obtenus à Mutsamudu, les totaux se recalculent. <button type="button" id="coutReset" class="btn">Revenir aux prix de départ</button></p>
+<div class="scroll"><table class="stack" id="tCout"><thead><tr><th>N°</th><th>Ouvrage</th><th class="n">Quantité</th><th>Unité</th><th class="n">Prix unitaire (KMF)</th><th class="n">Montant (KMF)</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
 </div>
 </div></section>
 
@@ -267,6 +311,107 @@ const A=[
 ['Chantier entre deux maisons','Pas de place pour stocker : livraisons au fur et à mesure, béton fait sur place, protection des maisons voisines pendant les travaux. On réutilise les moellons de basalte du terrain pour le hérisson et le soubassement, et on évacue les déchets plastiques avant de commencer.']];
 document.getElementById('tA').innerHTML=A.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('');
 document.getElementById('lV').innerHTML=['Mesurer la parcelle (largeur sur rue, profondeur, angles) et repérer le nord : tout le plan est à recaler dessus.','Vérifier à qui appartiennent les murs du fond et des côtés, et leur état. Les vieux murs en moellons fissurés peuvent nécessiter une démolition partielle ou un étaiement.','Parler aux voisins dont les fenêtres donnent sur la parcelle, et vérifier les règles de la mairie de Mutsamudu (hauteur autorisée, alignement sur rue, vues sur les voisins).','Largeur de la rue et accès : livraison des matériaux, passage d\'un camion de vidange ou d\'une pompe.','Existence d\'un réseau d\'eau, d\'électricité et d\'assainissement dans la rue.','Étude de sol, puis calcul de la structure par un ingénieur, pour un R+2 avec terrasse, et éventuellement un niveau de plus plus tard.'].map(t=>`<li>${t}</li>`).join('');
+}
+
+// estimation
+{
+const EUR=491.96775;
+const LOTS=[
+['Études et autorisations',[
+['Étude de sol (2 sondages)','ft',1,400000],
+['Plans d\'exécution du béton armé par un ingénieur','ft',1,700000],
+['Bornage, permis de construire, frais administratifs','ft',1,250000]]],
+['Préparation, terrassement et fondations',[
+['Installation de chantier, palissade, branchement provisoire eau et électricité','ft',1,350000],
+['Nettoyage du terrain, tri des moellons, évacuation des déchets plastiques','ft',1,400000],
+['Provision pour démolition ou étaiement des vieux murs du fond','ft',1,500000],
+['Fouilles à la main des 12 semelles (1,40 × 1,40 × 1,30 m)','m³',31,6000],
+['Fouilles des longrines','m³',13,6000],
+['Fouille de la citerne','m³',30,6000],
+['Évacuation des déblais par petit camion','m³',60,7000],
+['Béton de propreté','m³',1.8,70000],
+['Béton armé des semelles, dont semelles excentrées le long des voisins','m³',7,160000],
+['Béton armé des amorces de poteaux','m³',0.9,250000],
+['Béton armé des longrines 25 × 50','m³',7,250000],
+['Citerne de 10 m³ en béton armé (radier, voiles, dalle, trappe)','m³',10,260000],
+['Enduit hydrofuge intérieur de la citerne','m²',50,6000],
+['Fosse septique pour 6 usagers, selon votre plan type, avec regards','ft',1,1300000],
+['Puisard sous le patio','ft',1,400000],
+['Soubassement en agglos pleins de 20','m²',20,17000],
+['Hérisson en moellons de basalte récupérés sur le terrain','m²',60,2500],
+['Traitement anti-termites et film polyane','m²',60,2100],
+['Dallage en béton armé de 12 cm (magasin et patio)','m²',60,15000]]],
+['Structure en béton armé',[
+['Poteaux 25 × 25 sur trois niveaux et cage d\'escalier','m³',7.7,260000],
+['Poutres 20 × 40 des trois planchers','m³',14,240000],
+['Dalles pleines de 15 cm (1er, 2e, toit-terrasse, édicule, buanderie)','m²',146,36000],
+['Volées d\'escalier en béton armé','u',3,850000],
+['Auvent en béton armé de 0,60 m au-dessus de la vitrine','ml',4.6,40000],
+['Balcons sur rue','u',2,120000]]],
+['Maçonnerie, enduits et étanchéité',[
+['Mur de façade en agglos de 20','m²',40,15000],
+['Murs sur le patio en agglos de 20','m²',32,15000],
+['Murs propres le long des voisins en agglos de 15','m²',250,13000],
+['Cloisons en agglos de 10','m²',200,10000],
+['Acrotère, claustras et muret du patio','ml',40,25000],
+['Enduits intérieurs et plafonds','m²',870,3500],
+['Enduits extérieurs (façade, patio, acrotère)','m²',200,4500],
+['Forme de pente et étanchéité du toit-terrasse','m²',62,15000],
+['Étanchéité des pièces d\'eau et des balcons','m²',25,8000]]],
+['Menuiseries et ferronnerie',[
+['Rideau métallique du magasin, 3,60 × 3,00 m','u',1,1200000],
+['Porte d\'entrée du logement en bois massif','u',1,450000],
+['Portes métalliques (patio, réserve, sortie sur la terrasse)','u',3,180000],
+['Portes intérieures en bois','u',9,110000],
+['Fenêtres en aluminium vitrées avec moustiquaires','m²',26,85000],
+['Grilles de défense au rez-de-chaussée et au 1er étage','m²',10,35000],
+['Garde-corps métalliques (balcons et patio)','ml',13.4,45000],
+['Main courante de l\'escalier','ml',25,15000],
+['Pergola du toit-terrasse','m²',27,25000],
+['Placards de la chambre des parents','ft',1,250000]]],
+['Plomberie et eau',[
+['Réseaux eau froide, eaux usées, chutes et ventilations','ft',1,900000],
+['Appareils sanitaires posés (WC, lavabos, douches, évier, bac)','u',14,100000],
+['Surpresseur et réservoir de 1 m³ sur le toit','ft',1,450000],
+['Chauffe-eau solaire de 200 L','u',1,700000],
+['Gouttières, filtre et trop-plein vers la citerne','ft',1,250000]]],
+['Électricité et énergie',[
+['Installation électrique, deux tableaux (magasin et logement)','m²',180,7500],
+['Ventilateurs de plafond','u',5,45000],
+['Solaire 3 kWc, onduleur hybride et batteries de 5 kWh','ft',1,2200000]]],
+['Revêtements et finitions',[
+['Carrelage des sols intérieurs','m²',146,12000],
+['Carrelage extérieur du toit-terrasse','m²',27,14000],
+['Faïence des pièces d\'eau et de la cuisine','m²',45,13000],
+['Revêtement des marches d\'escalier','u',3,250000],
+['Peinture intérieure','m²',870,1500],
+['Peinture extérieure','m²',200,2000],
+['Isolation et faux plafond sous le toit-terrasse','m²',45,8000],
+['Plan de travail de cuisine maçonné et carrelé','ft',1,500000],
+['Nettoyage de fin de chantier','ft',1,100000]]]];
+const C=LOTS.flatMap((l,i)=>l[1].map(r=>[...r,i]));
+const KEY='puMag';
+const fmt=n=>Math.round(n).toLocaleString('fr-FR').replace(/ | /g,' ');
+const tb=document.querySelector('#tCout tbody'),tf=document.querySelector('#tCout tfoot');
+let pu=C.map(r=>r[3]);
+try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(sv)&&sv.length===C.length)pu=sv.map(Number)}catch(e){}
+let h='',k=0;
+LOTS.forEach((l,i)=>{h+=`<tr class="lot"><td>${i}</td><td colspan="5">${l[0]}</td></tr>`;
+  l[1].forEach((r,j)=>{h+=`<tr><td>${i}.${j+1}</td><td>${r[0]}</td><td class="n">${String(r[2]).replace('.',',')}</td><td>${r[1]}</td><td class="n"><input id="pu${k}" type="number" min="0" step="500" inputmode="numeric" aria-label="Prix unitaire ligne ${i}.${j+1}"></td><td class="n" id="mt${k}"></td></tr>`;k++});
+  h+=`<tr class="st"><td></td><td>Sous-total lot ${i}</td><td></td><td></td><td></td><td class="n" id="st${i}"></td></tr>`});
+tb.innerHTML=h;
+function calc(){const lt=LOTS.map(()=>0);C.forEach((r,i)=>{const m=r[2]*pu[i];lt[r[4]]+=m;document.getElementById('mt'+i).textContent=fmt(m)});
+  lt.forEach((v,i)=>document.getElementById('st'+i).textContent=fmt(v));
+  const t=lt.reduce((a,b)=>a+b,0),al=t*.1,a=t+al,mx=Math.max(...lt);
+  tf.innerHTML=`<tr><td></td><td>Total hors aléas</td><td></td><td></td><td></td><td class="n">${fmt(t)}</td></tr><tr><td></td><td>Aléas, 10 %</td><td></td><td></td><td></td><td class="n">${fmt(al)}</td></tr><tr><td></td><td>Total avec aléas</td><td></td><td></td><td></td><td class="n">${fmt(a)}</td></tr>`;
+  document.querySelector('#tLots tbody').innerHTML=LOTS.map((l,i)=>`<tr><td>${i}. ${l[0]}</td><td class="n">${fmt(lt[i])}</td><td class="n">${fmt(lt[i]/EUR)}</td><td style="white-space:nowrap"><span class="bar" style="width:${(lt[i]/mx*4).toFixed(2)}em"></span> ${Math.round(lt[i]/t*100)} %</td></tr>`).join('')+`<tr><td>Aléas, 10 %</td><td class="n">${fmt(al)}</td><td class="n">${fmt(al/EUR)}</td><td></td></tr>`;
+  document.querySelector('#tLots tfoot').innerHTML=`<tr><td>Total</td><td class="n">${fmt(a)}</td><td class="n">${fmt(a/EUR)}</td><td></td></tr>`;
+  const go=(lt[1]+lt[2]+lt[3])*1.1,bt=188;
+  document.getElementById('coutK').innerHTML=[[fmt(a)+' KMF','travaux complets, aléas compris'],['≈ '+fmt(Math.round(a/EUR/100)*100)+' €','au taux fixe 1 € = 491,968 KMF'],[(a*.8/1e6).toFixed(0)+' à '+(a*1.2/1e6).toFixed(0)+' M KMF','fourchette à ± 20 %'],[fmt(a/bt)+' KMF','par m² construit (environ 188 m² de planchers)'],[fmt(go)+' KMF','gros œuvre (lots 1 à 3), aléas compris']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  document.getElementById('coutLead').textContent=`Le bâtiment complet, du nettoyage du terrain aux peintures, coûte environ ${fmt(Math.round(a/1e5)*1e5)} KMF, soit près de ${fmt(Math.round(a/EUR/1000)*1000)} €, aléas compris. Le gros œuvre (fondations, citerne, béton armé, murs, enduits et étanchéité) en représente environ ${Math.round((lt[1]+lt[2]+lt[3])/t*100)} %. Le chantier peut se faire en deux temps : magasin et 1er étage d'abord, 2e étage et terrasse ensuite. Il faut alors que les fondations et les poteaux soient prévus dès le départ pour porter le R+2.`}
+C.forEach((r,i)=>{const e=document.getElementById('pu'+i);e.value=pu[i];e.addEventListener('input',()=>{pu[i]=Math.max(0,Number(e.value)||0);try{localStorage.setItem(KEY,JSON.stringify(pu))}catch(x){}calc()})});
+document.getElementById('coutReset').addEventListener('click',()=>{pu=C.map(r=>r[3]);C.forEach((r,i)=>document.getElementById('pu'+i).value=pu[i]);try{localStorage.removeItem(KEY)}catch(x){}calc()});
+calc();
 }
 </script>
 </body>
