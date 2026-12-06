@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magasin et logement Mutsamudu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE travail : dossier d'esquisse d'architecte, sobre et exact
+   IDEA une planche de plans cotés posée à côté des photos du terrain
+   PICTURE les plans des quatre niveaux à l'échelle, puis coupe et façade sur rue
+   COLOUR papier blanc, encre noire, zones teintées, bleu lagon pour les baies, terre pour le magasin
+   TYPE Hanken Grotesk 700 + 400
+   LAYOUT titre et chiffres en haut, photos annotées, plans en grille 2 × 2, coupe et façade côte à côte */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#151514);--ink:light-dark(#171716,#ecebe6);--mut:light-dark(#5b5a55,#a9a7a0);--line:light-dark(#d6d4cc,#34332f);--card:light-dark(#fff,#1e1e1c);--acc:light-dark(#0b6f7e,#4fc2d1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+.lead{font-size:18px;max-width:64ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:20px}
+.kpis div{background:var(--card);padding:12px 14px}
+.kpis b{display:block;font-size:26px;line-height:1.1;white-space:nowrap}
+.kpis span{color:var(--mut);font-size:14px}
+.sheet{background:#fff;color:#171716;border:1px solid var(--line)}
+.sheet .scroll{overflow-x:auto}
+.sheet svg{display:block;width:100%;height:auto}
+.cart{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;border-top:1px solid #171716;padding:8px 14px;font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0}
+.photos figure{margin:0;background:var(--card);border:1px solid var(--line)}
+.photos img{display:block;width:100%;height:240px;object-fit:cover}
+.photos figcaption{padding:8px 12px;font-size:14px;color:var(--mut)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:10px;color:var(--mut)}
+.leg i{display:inline-block;width:14px;height:14px;border:1px solid #888;vertical-align:-2px;margin-right:6px}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+ul{margin:0 0 12px;padding-left:20px}li{margin:3px 0}
+.note{color:var(--mut);font-size:14px}
+.warn{border-left:4px solid var(--acc);padding:10px 14px;background:var(--card);margin:14px 0}
+nav.scroll{display:flex;gap:18px;white-space:nowrap;font-size:15px;padding-top:6px}
+nav a{color:var(--acc);text-decoration:none}
+nav a:hover{text-decoration:underline}
+#tCout input{font:inherit;font-size:15px;width:7.5em;text-align:right;padding:5px 7px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+#tCout input:focus{outline:2px solid var(--acc);outline-offset:1px}
+#tCout tr.lot td{font-weight:700;background:var(--bg);border-bottom:2px solid var(--ink);padding-top:14px}
+#tCout tr.st td{font-weight:700}
+#tCout tfoot td,#tLots tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+.btn{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}.seg .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{display:inline-block;height:8px;background:var(--acc);border-radius:2px;vertical-align:middle}
+.pr{display:none}
+@media(max-width:860px){.grid2,.two{grid-template-columns:minmax(0,1fr)}.photos{grid-template-columns:minmax(0,1fr)}.photos img{height:auto}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700}}
+@page{size:A3 landscape;margin:11mm}
+@media print{.seg{display:none}#tCout input{border:0;width:auto;padding:0;background:none}.btn{display:none}#tCout td,#tCout th{padding:.25mm 2mm;font-size:7.5pt;line-height:1.25}#tCout tr.lot td{padding-top:1.5mm}#tCout tfoot{display:table-row-group}#cout2{break-before:page}
+:root{color-scheme:light}
+body{background:#fff;color:#171716;font-size:10.5pt}
+nav,.sc{display:none}.pr{display:inline}
+.band{padding:0}.wrap{max-width:none}
+section{break-before:page}#terrain{break-before:auto;margin-top:6mm}
+h1{font-size:22pt}h2{font-size:15pt}p,.lead{max-width:none;font-size:10.5pt}
+.kpis b{font-size:15pt}.kpis div{padding:2mm 3mm}
+.sheet{break-inside:avoid}.sheet .scroll{overflow:visible}.sheet svg{margin:0 auto}
+.grid2{display:block}.grid2 .sheet{margin-bottom:4mm}
+.lvl svg{width:292mm}
+#svgC{width:154mm}#svgF{width:113mm}
+.photos img{height:62mm}
+.two{grid-template-columns:1fr 1fr;gap:8mm}
+table{font-size:9pt}th,td{padding:1.2mm 2mm}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Magasin au rez-de-chaussée et logement pour 4 personnes au-dessus, sur une parcelle étroite de Mutsamudu</h1>
+<p class="lead">La parcelle n'a qu'une façade, sur la rue, et des murs voisins sur trois côtés. La maison monte donc en R+2 avec un toit-terrasse, comme les bâtiments voisins. Un patio au fond apporte la lumière et l'air aux pièces arrière. Le magasin occupe tout l'avant du rez-de-chaussée, et le logement a sa propre porte sur la rue.</p>
+<nav class="scroll"><a href="#terrain">Terrain</a><a href="#plans">Plans</a><a href="#coupe">Coupe et façade</a><a href="#adapt">Adaptations</a><a href="#surfaces">Surfaces</a><a href="#valider">À valider</a><a href="#cout">Coût</a></nav>
+<div class="kpis" id="kpis"></div>
+</div></header>
+
+<section class="band" id="terrain" style="padding-top:0"><div class="wrap">
+<h2>Ce que montrent les photos du terrain</h2>
+<div class="photos">
+<figure><img src="__A__" alt="Vue du terrain depuis l'entrée : tas de moellons au fond, mur en parpaings à droite"><figcaption>Depuis l'entrée : murs voisins sur trois côtés et tas de moellons de basalte au fond.</figcaption></figure>
+<figure><img src="__B__" alt="Mur mitoyen en parpaings et bordure béton côté rue"><figcaption>Mur en parpaings du voisin, fenêtres voisines au-dessus, bordure en béton côté rue.</figcaption></figure>
+<figure><img src="__C__" alt="Mur enduit du voisin à gauche et vieux murs en moellons au fond"><figcaption>Mur enduit à gauche, vieux murs en moellons au fond, ouvertures voisines sur la parcelle.</figcaption></figure>
+</div>
+<div class="two">
+<ul>
+<li><b>Une seule façade libre</b>, sur la rue. Les trois autres côtés sont fermés par des murs voisins : sans patio, les pièces du fond n'auraient ni jour ni air.</li>
+<li><b>Voisins en R+2 et R+3</b>, en blocs béton, très proches. Monter en R+2 reste dans le gabarit de la rue.</li>
+<li><b>Vieux murs du fond en moellons et mortier</b>, fissurés et en partie effondrés. Le bâtiment ne doit pas s'appuyer dessus : il aura sa propre ossature en béton armé, avec un joint de 2 à 3 cm contre les voisins.</li>
+</ul>
+<ul>
+<li><b>Les voisins ont des fenêtres et des claustras qui donnent sur la parcelle.</b> Placer le patio au fond, face à ces ouvertures, leur garde de l'air et de la lumière, et facilite l'accord avec eux.</li>
+<li><b>Un tas de moellons de basalte</b>, issu de l'ancienne construction, est réutilisable pour le hérisson, les remblais et le soubassement.</li>
+<li><b>Terrain plat, en ville, entouré de maisons</b> : pas de colline ni de ruissellement venant de l'amont, mais un terrain encombré de déchets plastiques et de gravats à évacuer avant l'implantation.</li>
+</ul>
+</div>
+<div class="warn"><b>Dimensions supposées : 6,50 m de façade sur 10,00 m de profondeur, soit environ 65 m².</b> Je les ai estimées d'après les blocs visibles sur les photos (40 × 20 cm). Le plan devra être recalé sur le relevé exact du terrain.</div>
+</div></section>
+
+<section class="band" id="plans" style="padding-top:0"><div class="wrap">
+<h2>Plans : le commerce en bas, la vie de famille au 1er, les chambres au 2e</h2>
+<p>L'escalier du logement est contre le mur de droite, avec sa propre porte sur la rue : on monte chez soi sans traverser le magasin. Toutes les pièces ont une fenêtre, sur la rue ou sur le patio. La réserve, la cuisine et la chambre des enfants sont empilées au fond, contre le patio, et les gaines d'eau restent ainsi groupées sur deux colonnes.</p>
+<div class="grid2">
+<div class="sheet lvl"><div class="scroll"><svg id="p0" role="img" aria-label="Plan du rez-de-chaussée"></svg></div><div class="cart"><span><b>Rez-de-chaussée</b>, magasin, sol +0,20 m</span><span class="pr">Échelle 1/50</span><span id="t0"></span></div></div>
+<div class="sheet lvl"><div class="scroll"><svg id="p1" role="img" aria-label="Plan du premier étage"></svg></div><div class="cart"><span><b>1er étage</b>, pièces de jour, +3,60 m</span><span class="pr">Échelle 1/50</span><span id="t1"></span></div></div>
+<div class="sheet lvl"><div class="scroll"><svg id="p2" role="img" aria-label="Plan du deuxième étage"></svg></div><div class="cart"><span><b>2e étage</b>, chambres, +6,60 m</span><span class="pr">Échelle 1/50</span><span id="t2"></span></div></div>
+<div class="sheet lvl"><div class="scroll"><svg id="p3" role="img" aria-label="Plan du toit-terrasse"></svg></div><div class="cart"><span><b>Toit-terrasse</b>, +9,60 m</span><span class="pr">Échelle 1/50</span><span id="t3"></span></div></div>
+</div>
+<div class="leg" id="leg"></div>
+</div></section>
+
+<section class="band" id="coupe" style="padding-top:0"><div class="wrap">
+<h2>Coupe et façade sur rue : un patio qui fait cheminée, une façade de quartier urbain</h2>
+<div class="two">
+<div><p>L'air entre par les fenêtres sur rue, traverse les pièces et remonte par le patio, ouvert sur le ciel. Sous le magasin, une citerne de 10 m³ recueille l'eau du toit-terrasse. La fosse septique est à l'avant, pour pouvoir la vidanger depuis la rue.</p>
+<div class="sheet"><div class="scroll"><svg id="svgC" role="img" aria-label="Coupe longitudinale"></svg></div><div class="cart"><span><b>Coupe A-A</b>, à travers le magasin et le patio</span><span class="pr">Échelle 1/100</span></div></div></div>
+<div><p>La façade s'aligne sur les maisons voisines de la rue : vitrine et rideau métallique pour le magasin, porte séparée pour le logement, balcons avec garde-corps et claustras aux étages, acrotère ajouré. Un auvent de 0,60 m abrite la vitrine et les clients de la pluie.</p>
+<div class="sheet"><div class="scroll"><svg id="svgF" role="img" aria-label="Façade sur rue"></svg></div><div class="cart"><span><b>Façade sur rue</b>, voisins en pointillé</span><span class="pr">Échelle 1/100</span></div></div></div>
+</div>
+</div></section>
+
+<section class="band" id="adapt" style="padding-top:0"><div class="wrap">
+<h2>Ce qui adapte ce plan à Mutsamudu</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Contrainte</th><th>Disposition retenue</th></tr></thead><tbody id="tA"></tbody></table></div>
+</div></section>
+
+<section class="band" id="surfaces" style="padding-top:0"><div class="wrap two">
+<div>
+<h2>Surfaces</h2>
+<p class="note">Surfaces utiles approximatives, cloisons déduites.</p>
+<div class="scroll"><table><thead><tr><th>Niveau</th><th>Pièce</th><th class="n">m²</th></tr></thead><tbody id="tS"></tbody></table></div>
+</div>
+<div id="valider">
+<h2>Points à valider</h2>
+<div class="warn">Esquisse à recaler sur un relevé du terrain. La structure doit être calculée par un ingénieur, avec les règles parasismiques et anticycloniques.</div>
+<ul id="lV"></ul>
+</div>
+</div></section>
+
+<section class="band" id="cout" style="padding-top:0"><div class="wrap">
+<h2 id="coutTitre">Estimation du coût des travaux</h2>
+<div class="seg" role="group" aria-label="Scénario"><button type="button" class="btn" data-s="1" aria-pressed="true">Phase 1 : magasin + 1er étage</button><button type="button" class="btn" data-s="0" aria-pressed="false">Bâtiment complet R+2</button></div>
+<div class="seg" role="group" aria-label="Devise"><button type="button" class="btn cur" data-c="1" aria-pressed="true">Euros (€)</button><button type="button" class="btn cur" data-c="0" aria-pressed="false">Francs comoriens (KMF)</button></div>
+<p class="lead" id="coutLead"></p>
+<div class="kpis" id="coutK"></div>
+<div class="two" style="margin-top:22px">
+<div>
+<h3 id="cmpT">Comparaison par lot</h3>
+<div class="scroll"><table id="tLots"><thead><tr><th>Lot</th><th class="n">Phase 1</th><th class="n">Phase 2 (reste)</th><th class="n">Complet</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+<h3>Ce que comprend la phase 1</h3>
+<ul>
+<li><b>Tout le sous-sol et les fondations, prévus pour le R+2</b> : semelles, longrines, citerne, fosse septique et puisard. On ne les refera pas en phase 2.</li>
+<li><b>Le magasin terminé</b>, avec sa réserve, son WC, son rideau métallique et son auvent.</li>
+<li><b>Le 1er étage terminé</b> : séjour, cuisine, WC, balcon et fenêtres.</li>
+<li><b>La dalle haute du 1er étage sert de toit provisoire</b>, avec une étanchéité provisoire et un muret périphérique. Les poteaux sortent de la dalle avec leurs aciers en attente, protégés contre la rouille, pour monter le 2e étage plus tard.</li>
+<li><b>Pas encore de chambres ni de salle de bain</b> : dans le plan, elles sont au 2e étage. Si la famille doit habiter là dès la phase 1, il faudra réaménager le 1er étage avec une chambre et une douche provisoires.</li>
+</ul>
+</div>
+<div>
+<h3>Hypothèses</h3>
+<ul>
+<li><b>Quantités tirées du plan</b>, sur un terrain supposé de 6,50 × 10,00 m. Si les mesures réelles changent, les montants changent dans la même proportion.</li>
+<li><b>Structure :</b> 12 poteaux sur semelles de 1,20 × 1,20 m, dont certaines excentrées le long des voisins, reliées par des longrines. Dalles pleines de 15 cm et escalier en béton armé. À confirmer par l'ingénieur.</li>
+<li><b>Murs propres le long des voisins</b> en agglos de 15 : l'économie est possible seulement si les murs voisins sont sains et si leurs propriétaires donnent leur accord écrit.</li>
+<li><b>Finitions de niveau moyen</b> : carrelage local, menuiseries en aluminium, sanitaires simples. Le mobilier, l'électroménager et l'aménagement du magasin ne sont pas compris.</li>
+<li><b>Prix livrés à Mutsamudu</b>, main-d'œuvre comprise. Aléas de 10 %.</li>
+<li><b>Phase 2 :</b> faire deux chantiers coûte un peu plus cher qu'un seul : nouvelle installation de chantier, étanchéité provisoire perdue, reprise des aciers en attente. Ce surcoût est compté dans la phase 2.</li>
+</ul>
+<h3>Prix de base retenus</h3>
+<div class="scroll"><table><thead><tr><th>Matériau</th><th class="n">KMF</th><th class="n">€</th></tr></thead><tbody>
+<tr><td>Ciment 50 kg livré</td><td class="n">5 500</td><td class="n">11,18</td></tr>
+<tr><td>Acier HA façonné, par kg</td><td class="n">900</td><td class="n">1,83</td></tr>
+<tr><td>Sable / gravier, par m³</td><td class="n">22 000 / 19 000</td><td class="n">44,72 / 38,62</td></tr>
+<tr><td>Agglo creux de 15</td><td class="n">630</td><td class="n">1,28</td></tr>
+<tr><td>Maçon / manœuvre par jour</td><td class="n">10 000-15 000 / 5 000-7 000</td><td class="n">20-30 / 10-14</td></tr>
+</tbody></table></div>
+<p class="note">Ce sont les mêmes bases que pour l'estimation des fondations de la villa de N'Tsantsani. La main-d'œuvre et les finitions sont des hypothèses, à remplacer par les devis.</p>
+</div>
+</div>
+<div id="cout2">
+<h3 style="margin-top:26px" id="detT">Détail par ouvrage</h3>
+<p class="note">Les prix unitaires sont modifiables : remplacez-les par ceux des devis obtenus à Mutsamudu, les totaux des deux scénarios se recalculent. <button type="button" id="coutReset" class="btn">Revenir aux prix de départ</button></p>
+<div class="scroll"><table class="stack" id="tCout"><thead><tr><th>N°</th><th>Ouvrage</th><th class="n">Quantité</th><th>Unité</th><th class="n" id="hPU">Prix unitaire</th><th class="n" id="hMT">Montant</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+</div>
+</div></section>
+
+<script>
+{
+const L=10,W=6.5,INK='#171716',ACC='#0b6f7e';
+const Z={shop:'#f1d3b0',rec:'#f3dcaa',jour:'#f8e9cc',nuit:'#d6e6f0',eau:'#dbe7e6',serv:'#e6e2d9',circ:'#efeee9',ext:'#e2eed6',patio:'#e9f1e3'};
+const ZN={shop:'Commerce',jour:'Vie familiale',nuit:'Chambres',eau:'Pièces d\'eau',serv:'Service',circ:'Circulations',ext:'Terrasse',patio:'Patio'};
+// [nom, court, u0,u1, v0,v1, zone, type]  u = profondeur depuis la rue, v = largeur ; type : 0 pièce, 1 ouvert, 2 vide
+const N=[
+[['Magasin','Magasin',0,6.4,0,4.3,'shop'],['Entrée et escalier du logement','',0,5.4,4.3,6.5,'circ'],['WC du magasin','WC',5.4,6.4,4.3,6.5,'eau'],['Patio','Patio',6.4,10,0,3.2,'patio',1],['Réserve du magasin','Réserve',6.4,10,3.2,6.5,'serv']],
+[['Séjour et salle à manger','Séjour / SAM',0,6.4,0,4.3,'jour'],['WC','WC',0,1,4.3,6.5,'eau'],['Escalier','',1,5.4,4.3,6.5,'circ'],['Palier','Palier',5.4,6.4,4.3,6.5,'circ'],['Cuisine et coin repas','Cuisine',6.4,10,3.2,6.5,'jour'],['Vide sur patio','Vide sur patio',6.4,10,0,3.2,'patio',2]],
+[['Chambre des parents','Parents',0,3.9,0,4.3,'nuit'],['Douche et WC des parents','Douche',0,1,4.3,6.5,'eau'],['Escalier','',1,5.4,4.3,6.5,'circ'],['Palier','',5.4,6.4,4.3,6.5,'circ'],['Couloir','',3.9,6.4,3.3,4.3,'circ'],['Placards','Placards',3.9,4.9,0,3.3,'serv'],['Salle de bain','SDB',4.9,6.4,0,3.3,'eau'],['Chambre des enfants (2 lits)','Enfants',6.4,10,3.2,6.5,'nuit'],['Vide sur patio','Vide sur patio',6.4,10,0,3.2,'patio',2]],
+[['Terrasse couverte (pergola)','Terrasse couverte',0,6.4,0,4.3,'ext',1],['Réservoir d\'eau','Réservoir',0,1,4.3,6.5,'serv'],['Cage d\'escalier','',1,5.4,4.3,6.5,'circ'],['Palier','',5.4,6.4,4.3,6.5,'circ'],['Buanderie couverte','Buanderie',6.4,8,3.2,6.5,'serv'],['Terrasse technique (panneaux solaires)','Panneaux',8,10,3.2,6.5,'ext',1],['Vide sur patio','Vide sur patio',6.4,10,0,3.2,'patio',2]]];
+// portes [axe, position, début, fin] ; fenêtres idem
+const D=[
+[['u',0,.35,3.95],['u',0,4.8,5.8],['v',4.3,5.5,6.3],['u',6.4,3.5,4.3],['u',6.4,1,2.2],['v',3.2,8.6,9.4]],
+[['v',4.3,5.5,6.3],['u',6.4,5.4,6.3],['v',4.3,.1,.9]],
+[['u',3.9,3.4,4.2],['v',3.3,4.05,4.85],['v',3.3,5.2,6],['u',6.4,5.4,6.3],['v',4.3,.1,.9]],
+[['v',4.3,5.55,6.35],['u',6.4,5.4,6.3]]];
+const F=[
+[['v',3.2,7,8.2]],
+[['u',0,.6,3.7],['u',0,5.2,5.8],['u',6.4,.4,3],['v',3.2,7.2,9.6]],
+[['u',0,.6,3.4],['u',0,5.2,5.8],['u',6.4,5.1,6.2],['v',3.2,7.2,9.6]],
+[]];
+const STAIR=[1.1,5.3,4.4,6.4];
+const f2=x=>x.toFixed(2).replace('.',',');
+const area=r=>Math.max(0,r[3]-r[2]-.15)*Math.max(0,r[5]-r[4]-.15);
+const T=(x,y,s,t,o='')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" ${o}>${t}</text>`;
+const DEFS=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="${ACC}"/></marker><pattern id="mt" width=".3" height=".3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2=".3" stroke="#8a867c" stroke-width=".05"/></pattern><pattern id="vd" width=".6" height=".6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2=".6" stroke="#9fb39a" stroke-width=".03"/></pattern><pattern id="bs" width=".6" height=".3" patternUnits="userSpaceOnUse"><rect width=".6" height=".3" fill="#4d4c48"/><path d="M0 .15H.6M.3 0V.15M.05 .15V.3" stroke="#85827a" stroke-width=".025"/></pattern><pattern id="cl" width=".3" height=".3" patternUnits="userSpaceOnUse"><rect width=".3" height=".3" fill="#f8f6f1"/><rect x=".07" y=".07" width=".16" height=".16" fill="#6b6a64"/></pattern><pattern id="gc" width=".12" height="1" patternUnits="userSpaceOnUse"><line x1=".06" y1="0" x2=".06" y2="1" stroke="${INK}" stroke-width=".02"/></pattern><pattern id="rd" width="1" height=".1" patternUnits="userSpaceOnUse"><rect width="1" height=".1" fill="#b8bcbd"/><line x1="0" y1=".09" x2="1" y2=".09" stroke="#7d8384" stroke-width=".02"/></pattern></defs>`;
+function dim(arr,off,dir){let s='';const k='stroke="#555" stroke-width=".03"';
+  for(let i=0;i<arr.length-1;i++){const a=arr[i],b=arr[i+1],m=(a+b)/2;
+    if(dir==='h')s+=`<line x1="${a}" y1="${off}" x2="${b}" y2="${off}" ${k}/><line x1="${a}" y1="${off-.12}" x2="${a}" y2="${off+.12}" ${k}/><line x1="${b}" y1="${off-.12}" x2="${b}" y2="${off+.12}" ${k}/>`+T(m,off-.1,.26,f2(Math.abs(b-a)),'fill="#444"');
+    else s+=`<line x1="${off}" y1="${a}" x2="${off}" y2="${b}" ${k}/><line x1="${off-.12}" y1="${a}" x2="${off+.12}" y2="${a}" ${k}/><line x1="${off-.12}" y1="${b}" x2="${off+.12}" y2="${b}" ${k}/><text x="${off-.1}" y="${m}" font-size=".26" fill="#444" text-anchor="middle" transform="rotate(-90 ${off-.1} ${m})">${f2(Math.abs(b-a))}</text>`}
+  return s}
+function plan(k){const R=N[k];let s=DEFS+`<rect x="-2.2" y="-1.8" width="${L+4.6}" height="${W+3.4}" fill="#fff"/>`;
+  s+=`<rect x="-2.2" y="-1.2" width="2" height="${W+2.4}" fill="#ecebe6"/><text x="-1.2" y="${W/2}" font-size=".4" font-weight="700" fill="#666" text-anchor="middle" transform="rotate(-90 -1.2 ${W/2})">RUE</text>`;
+  s+=`<rect x="0" y="-.35" width="${L+.35}" height=".35" fill="url(#mt)"/><rect x="0" y="${W}" width="${L+.35}" height=".35" fill="url(#mt)"/><rect x="${L}" y="0" width=".35" height="${W}" fill="url(#mt)"/>`;
+  s+=T(L/2,-.5,.26,'mur voisin existant (gauche)','fill="#777"')+T(L/2,W+.62,.26,'mur voisin existant (droite)','fill="#777"')+`<text x="${L+.62}" y="${W/2}" font-size=".26" fill="#777" text-anchor="middle" transform="rotate(90 ${L+.62} ${W/2})">vieux murs du fond</text>`;
+  R.forEach(r=>{s+=`<rect x="${r[2]}" y="${r[4]}" width="${r[3]-r[2]}" height="${r[5]-r[4]}" fill="${r[7]===2?'url(#vd)':Z[r[6]]}"/>`});
+  if(k===0){[[6.95,.55],[9.45,.55],[6.95,2.65]].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r=".35" fill="#9cbf8a" stroke="#6f9a5c" stroke-width=".03"/>`);
+    s+=`<rect x=".3" y=".4" width="1.5" height="3.45" fill="none" stroke="#8a6a4a" stroke-width=".05" stroke-dasharray=".2 .1"/>`+T(1.05,3.3,.22,'fosse septique','fill="#8a6a4a"');
+    s+=`<rect x="2.6" y=".35" width="3" height="2.75" fill="none" stroke="${ACC}" stroke-width=".05" stroke-dasharray=".2 .1"/>`+T(4.1,2.85,.22,'citerne 10 m³ (sous dallage)','fill="'+ACC+'"');
+    s+=`<circle cx="9.3" cy="2.45" r=".45" fill="none" stroke="#8a6a4a" stroke-width=".05" stroke-dasharray=".2 .1"/>`+T(8.3,2.55,.22,'puisard','fill="#8a6a4a"')}
+  if(k<3||true){const[a,b,c,d]=STAIR,mid=(c+d)/2;s+=`<rect x="${a}" y="${c}" width="${b-a}" height="${d-c}" fill="#fff" stroke="${INK}" stroke-width=".03"/>`;
+    for(let u=a+.27;u<b-.9;u+=.27)s+=`<line x1="${u}" y1="${c}" x2="${u}" y2="${d}" stroke="${INK}" stroke-width=".02"/>`;
+    s+=`<line x1="${a}" y1="${mid}" x2="${b-.95}" y2="${mid}" stroke="${INK}" stroke-width=".05"/><path d="M${a+.2} ${(mid+d)/2}H${b-.5}V${(c+mid)/2}H${a+.4}" fill="none" stroke="${ACC}" stroke-width=".04" marker-end="url(#ar)"/>`}
+  R.forEach(r=>{if(!r[7])s+=`<rect x="${r[2]}" y="${r[4]}" width="${r[3]-r[2]}" height="${r[5]-r[4]}" fill="none" stroke="${INK}" stroke-width=".1"/>`});
+  if(k>0)s+=`<rect x="6.4" y="0" width="3.6" height="3.2" fill="none" stroke="${INK}" stroke-width=".05" stroke-dasharray=".25 .12"/>`;
+  s+=`<rect x="0" y="0" width="${L}" height="${W}" fill="none" stroke="${INK}" stroke-width=".22"/>`;
+  F[k].forEach(([ax,p,a,b])=>{s+=ax==='u'?`<rect x="${p-.11}" y="${a}" width=".22" height="${b-a}" fill="#fff" stroke="${ACC}" stroke-width=".04"/><line x1="${p}" y1="${a}" x2="${p}" y2="${b}" stroke="${ACC}" stroke-width=".04"/>`:`<rect x="${a}" y="${p-.11}" width="${b-a}" height=".22" fill="#fff" stroke="${ACC}" stroke-width=".04"/><line x1="${a}" y1="${p}" x2="${b}" y2="${p}" stroke="${ACC}" stroke-width=".04"/>`});
+  D[k].forEach(([ax,p,a,b])=>{const d=b-a;
+    if(ax==='u')s+=`<line x1="${p}" y1="${a}" x2="${p}" y2="${b}" stroke="#fff" stroke-width=".26"/>`+(d<1.3?`<path d="M${p} ${a}L${p+d} ${a}A${d} ${d} 0 0 1 ${p} ${b}" fill="none" stroke="${INK}" stroke-width=".025"/>`:`<line x1="${p}" y1="${a}" x2="${p}" y2="${b}" stroke="#6d6960" stroke-width=".06" stroke-dasharray=".08 .06"/>`);
+    else s+=`<line x1="${a}" y1="${p}" x2="${b}" y2="${p}" stroke="#fff" stroke-width=".26"/>`+(d<1.3?`<path d="M${a} ${p}L${a} ${p+d}A${d} ${d} 0 0 0 ${b} ${p}" fill="none" stroke="${INK}" stroke-width=".025"/>`:'')});
+  if(k===0)s+=T(-.45,2.15,.24,'rideau','fill="'+ACC+'" font-weight="700" transform="rotate(-90 -.45 2.15)"')+T(-.45,5.3,.24,'porte','fill="'+ACC+'" font-weight="700" transform="rotate(-90 -.45 5.3)"');
+  R.forEach(r=>{if(!r[1])return;const cx=(r[2]+r[3])/2,cy=(r[4]+r[5])/2+(k===0&&r[0]==='Magasin'?1.35:0),sm=(r[3]-r[2])<1.6||(r[5]-r[4])<1.6;
+    const fs=sm?.26:.36;
+    if(sm&&(r[3]-r[2])<1.2&&(r[5]-r[4])>1.2)s+=`<text x="${cx}" y="${cy}" font-size="${fs}" font-weight="700" text-anchor="middle" transform="rotate(-90 ${cx} ${cy})">${r[1]}</text>`;
+    else s+=T(cx,cy-.03,fs,r[1],'font-weight="700"')+(r[7]?'':T(cx,cy+(sm?.32:.42),fs*.85,f2(area(r))+' m²'))});
+  if(k===1||k===2)s+=T(1.6,5.6,.22,'monte','fill="'+ACC+'"');
+  s+=dim([0,6.4,10],-1.05,'h')+dim([0,3.2,4.3,6.5],L+1.1,'v');
+  return s}
+for(let k=0;k<4;k++){const e=document.getElementById('p'+k);e.setAttribute('viewBox',`-2.2 -1.8 ${L+4.6} ${W+3.4}`);e.setAttribute('font-family','Hanken Grotesk,sans-serif');e.innerHTML=plan(k)}
+const sum=k=>N[k].filter(r=>!r[7]).reduce((t,r)=>t+area(r),0);
+const S=[0,1,2,3].map(sum);
+['t0','t1','t2','t3'].forEach((id,k)=>document.getElementById(id).textContent=`Surface utile ≈ ${f2(S[k])} m²`);
+const shop=area(N[0][0])+area(N[0][4])+area(N[0][2]);
+const loge=S[1]+S[2];
+document.getElementById('kpis').innerHTML=[['≈ 65 m²','terrain supposé 6,50 × 10,00 m'],[f2(shop)+' m²','magasin, réserve et WC'],[f2(loge)+' m²','logement sur deux niveaux'],['2 + 1','chambres + douche parents'],['R+2','et toit-terrasse accessible'],['10 m³','citerne d\'eau de pluie']].map(k=>`<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+document.getElementById('leg').innerHTML=Object.keys(ZN).map(k=>`<span><i style="background:${Z[k]}"></i>${ZN[k]}</span>`).join('')+`<span><i style="background:repeating-linear-gradient(45deg,#8a867c 0 1px,#fff 1px 4px)"></i>Hachures : murs voisins existants</span>`;
+document.getElementById('tS').innerHTML=['RDC','1er étage','2e étage','Toit-terrasse'].flatMap((n,k)=>N[k].filter(r=>r[7]!==2).map(r=>`<tr><td>${n}</td><td>${r[0]}${r[7]?' (ouvert)':''}</td><td class="n">${r[7]?f2((r[3]-r[2])*(r[5]-r[4])):f2(area(r))}</td></tr>`)).join('')+`<tr><th>Total</th><th>Surfaces closes, tous niveaux</th><th class="n">${f2(S.reduce((a,b)=>a+b,0))}</th></tr>`;
+// coupe
+{let s=DEFS;const z=v=>-v,lv=[.2,3.6,6.6,9.6];
+ s+=`<rect x="-2.6" y="-13.6" width="${L+5.4}" height="17" fill="#fff"/>`;
+ s+=`<rect x="-2.6" y="0" width="${L+5.4}" height="2.4" fill="#e5dfd2"/><line x1="-2.6" y1="0" x2="${L+2.8}" y2="0" stroke="${INK}" stroke-width=".06"/>`;
+ s+=`<rect x="${L}" y="${z(11)}" width=".35" height="11" fill="url(#mt)"/><text x="${L+.9}" y="${z(6)}" font-size=".34" fill="#777" text-anchor="middle" transform="rotate(90 ${L+.9} ${z(6)})">mur voisin du fond</text>`;
+ s+=`<rect x="-.2" y="0" width="${L+.2}" height=".5" fill="url(#bs)"/>`;
+ [3.6,6.6,9.6].forEach(h=>s+=`<rect x="0" y="${z(h)}" width="6.4" height=".22" fill="#6d6960"/>`);
+ s+=`<rect x="0" y="${z(.2)}" width="${L}" height=".2" fill="#6d6960"/>`;
+ s+=`<rect x="-.2" y="${z(10.6)}" width=".2" height="${10.6}" fill="${INK}"/><rect x="6.3" y="${z(10.6)}" width=".2" height="${10.4}" fill="${INK}" opacity=".85"/>`;
+ [[.2,3],[3.6,2.2],[6.6,2.2]].forEach(([b,h],i)=>{const y0=b+(i?.9:0),y1=i?b+2.3:b+3;s+=`<rect x="-.25" y="${z(y1)}" width=".3" height="${y1-y0}" fill="#bfe0e6"/>`;if(i)s+=`<rect x="6.25" y="${z(b+2.3)}" width=".3" height="1.4" fill="#bfe0e6"/>`});
+ s+=`<rect x="6.25" y="${z(2.4)}" width=".3" height="2.1" fill="#bfe0e6"/>`;
+ s+=`<rect x="-.6" y="${z(3.25)}" width=".6" height=".1" fill="#555"/>`;
+ s+=`<rect x="0" y="${z(10.6)}" width="6.4" height="1" fill="none"/><line x1="0" y1="${z(10.6)}" x2="6.5" y2="${z(10.6)}" stroke="${INK}" stroke-width=".05"/>`;
+ s+=`<path d="M0 ${z(12.2)}H6.4" stroke="#8a6a4a" stroke-width=".12"/>`;[.2,6.2].forEach(x=>s+=`<line x1="${x}" y1="${z(9.6)}" x2="${x}" y2="${z(12.2)}" stroke="#8a6a4a" stroke-width=".1"/>`);
+ s+=`<rect x="0" y="${z(.2)}" width="1.5" height="1.5" fill="none" stroke="#8a6a4a" stroke-width=".05" stroke-dasharray=".2 .1"/><rect x="2.6" y="${z(.2)}" width="3" height="1.6" fill="#d8eef2" stroke="${ACC}" stroke-width=".05" stroke-dasharray=".2 .1"/><rect x="8.2" y="0" width="1.2" height="2.2" fill="none" stroke="#8a6a4a" stroke-width=".05" stroke-dasharray=".2 .1"/>`;
+ s+=`<path d="M-1.6 ${z(2.2)}C2 ${z(2.6)} 5 ${z(2.2)} 7.6 ${z(2.6)}C9.3 ${z(4.5)} 9.2 ${z(8.5)} 9.4 ${z(12)}" fill="none" stroke="${ACC}" stroke-width=".07" marker-end="url(#ar)"/>`;
+ s+=`<path d="M-1.6 ${z(5)}C2 ${z(5.4)} 5 ${z(5)} 7.2 ${z(5.4)}" fill="none" stroke="${ACC}" stroke-width=".06" marker-end="url(#ar)"/><path d="M-1.6 ${z(8)}C2 ${z(8.4)} 5 ${z(8)} 7.2 ${z(8.4)}" fill="none" stroke="${ACC}" stroke-width=".06" marker-end="url(#ar)"/>`;
+ const lb=(x,y,t,a='middle',o='')=>s+=`<text x="${x}" y="${y}" font-size=".36" text-anchor="${a}" ${o}>${t}</text>`;
+ lb(3.2,z(1.6),'Magasin','middle','font-weight="700"');lb(3.2,z(4.6),'Séjour','middle','font-weight="700"');lb(3.2,z(7.6),'Chambre parents','middle','font-weight="700"');lb(3.2,z(11.6),'Terrasse sous pergola','middle','font-weight="700"');
+ lb(7.9,z(7.2),'Patio','middle','font-weight="700" fill="#4a6b2f"');lb(7.9,z(6.7),'ouvert','middle','fill="#4a6b2f"');lb(7.9,z(6.25),'sur le ciel','middle','fill="#4a6b2f"');
+ lb(.75,1.85,'Fosse','middle','fill="#8a6a4a"');lb(4.1,2.05,'Citerne 10 m³','middle','fill="'+ACC+'"');lb(8.8,2.75,'Puisard','middle','fill="#8a6a4a"');
+ lb(-.9,z(3.55),'auvent','end','fill="#555"');lb(-1.7,z(.6),'Rue','middle','fill="#555" font-weight="700"');
+ s+=dim([0,3.6,6.6,9.6,10.6].map(z),-2.2,'v')+dim([0,6.4,10],z(13.1),'h');
+ const e=document.getElementById('svgC');e.setAttribute('viewBox',`-2.6 -13.6 ${L+5.4} 17`);e.setAttribute('font-family','Hanken Grotesk,sans-serif');e.innerHTML=s}
+// façade
+{let s=DEFS;const z=v=>-v;
+ s+=`<rect x="-2.4" y="-14" width="${W+4.8}" height="16" fill="#fff"/>`;
+ s+=`<path d="M-2.2 0V${z(13)}H0M${W} ${z(10.2)}H${W+2.2}" fill="none" stroke="#999" stroke-width=".05" stroke-dasharray=".25 .15"/>`+T(-1.2,z(12.6),.32,'voisin R+3','fill="#888"')+T(W+1.1,z(9.7),.32,'voisin R+2','fill="#888"');
+ s+=`<rect x="-2.4" y="0" width="${W+4.8}" height=".45" fill="url(#mt)"/><line x1="-2.4" y1="0" x2="${W+2.4}" y2="0" stroke="${INK}" stroke-width=".07"/>`;
+ s+=`<rect x="0" y="${z(10.6)}" width="${W}" height="10.6" fill="#f8f6f1" stroke="${INK}" stroke-width=".06"/>`;
+ s+=`<rect x="0" y="${z(.6)}" width="${W}" height=".6" fill="url(#bs)"/>`;
+ s+=`<rect x="4.3" y="${z(12.2)}" width="2.2" height="1.6" fill="#f1eee7" stroke="${INK}" stroke-width=".05"/>`;
+ [3.6,6.6,9.6].forEach(h=>s+=`<rect x="0" y="${z(h)}" width="${W}" height=".18" fill="#e6e2d9" stroke="${INK}" stroke-width=".03"/>`);
+ s+=`<rect x=".35" y="${z(3)}" width="3.6" height="2.8" fill="url(#rd)" stroke="${INK}" stroke-width=".06"/>`+T(2.15,z(1.5),.3,'rideau métallique','fill="#333"');
+ s+=`<rect x="-.1" y="${z(3.32)}" width="4.6" height=".12" fill="#555"/>`;
+ s+=`<rect x="4.8" y="${z(2.5)}" width="1" height="2.3" fill="#8a6a4a" stroke="${INK}" stroke-width=".05"/><path d="M4.8 ${z(2.5)}Q5.3 ${z(2.85)} 5.8 ${z(2.5)}" fill="#8a6a4a" stroke="${INK}" stroke-width=".04"/>`;
+ for(let i=0;i<4;i++)s+=`<rect x="${4.92+(i%2)*.42}" y="${z(2.35-Math.floor(i/2)*1.05)}" width=".34" height=".9" fill="none" stroke="#5a4430" stroke-width=".03"/>`;
+ [3.6,6.6].forEach(b=>{s+=`<rect x=".6" y="${z(b+2.3)}" width="3.1" height="2.3" fill="#bfe0e6" stroke="${INK}" stroke-width=".05"/>`;[1.63,2.66].forEach(x=>s+=`<line x1="${x}" y1="${z(b+2.3)}" x2="${x}" y2="${z(b+.0)}" stroke="${INK}" stroke-width=".04"/>`);
+   s+=`<rect x=".6" y="${z(b+1)}" width="3.1" height=".95" fill="url(#gc)"/><rect x=".5" y="${z(b+1.05)}" width="3.3" height=".06" fill="${INK}"/><rect x=".4" y="${z(b+2.45)}" width="3.5" height=".14" fill="#e6e2d9" stroke="${INK}" stroke-width=".03"/>`;
+   s+=`<rect x="5.2" y="${z(b+2.1)}" width=".6" height=".6" fill="url(#cl)" stroke="${INK}" stroke-width=".04"/>`});
+ s+=`<rect x=".3" y="${z(10.4)}" width="5.9" height=".5" fill="url(#cl)" stroke="${INK}" stroke-width=".03"/>`;
+ s+=dim([0,W],1.1,'h')+dim([12.2,10.6,9.6,6.6,3.6,0].map(z),-.6,'v');
+ const e=document.getElementById('svgF');e.setAttribute('viewBox',`-2.4 -13.4 ${W+4.8} 15.2`);e.setAttribute('font-family','Hanken Grotesk,sans-serif');e.innerHTML=s}
+const A=[
+['Parcelle enclavée, une seule façade','Patio de 3,20 × 3,60 m au fond, ouvert sur le ciel sur toute la hauteur. Toutes les pièces ont une fenêtre, sur la rue ou sur le patio. L\'air entre côté rue et ressort par le patio (effet cheminée).'],
+['Voisins collés et vieux murs fragiles','Ossature indépendante en poteaux-poutres et dalles en béton armé, avec un joint de 2 à 3 cm contre chaque voisin. Semelles de rive reliées par longrines, pour ne rien poser chez le voisin. Diagnostic des vieux murs du fond avant de creuser à leur pied.'],
+['Zone sismique et cyclonique','Plan simple et régulier, poteaux alignés sur tous les niveaux, dalles pleines coulées avec les poutres, escalier en béton armé. Pas de grand porte-à-faux sur la rue.'],
+['Chaleur humide','Murs mitoyens aveugles qui restent à l\'ombre. Toit-terrasse isolé et ombragé par une pergola, impostes hautes, claustras, faux plafond ou isolant sous la dalle du dernier niveau.'],
+['Coupures d\'eau et d\'électricité','Citerne de 10 m³ sous le magasin, alimentée par le toit-terrasse, avec surpresseur et réservoir de 1 m³ en toiture. Panneaux solaires sur la terrasse arrière, batteries dans la buanderie.'],
+['Pas d\'égout public','Fosse septique pour 6 usagers (3,45 × 1,50 m extérieur, d\'après votre plan type), placée à l\'avant pour la vidange depuis la rue. Puisard sous le patio, à plus de 3 m de la citerne. À remplacer par un raccordement s\'il existe un réseau dans la rue.'],
+['Commerce et vie privée','Porte du logement séparée de la vitrine. Le magasin a sa réserve et son WC, et le logement commence à l\'étage. Les chambres sont au 2e, loin du bruit de la rue.'],
+['Quartier urbain dense','Hauteur proche des maisons voisines (R+2 / R+3), façade alignée sur la rue, garde-corps et claustras qui protègent l\'intimité face aux vis-à-vis. Le patio au fond garde de l\'air aux fenêtres voisines qui donnent sur la parcelle.'],
+['Chantier entre deux maisons','Pas de place pour stocker : livraisons au fur et à mesure, béton fait sur place, protection des maisons voisines pendant les travaux. On réutilise les moellons de basalte du terrain pour le hérisson et le soubassement, et on évacue les déchets plastiques avant de commencer.']];
+document.getElementById('tA').innerHTML=A.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('');
+document.getElementById('lV').innerHTML=['Mesurer la parcelle (largeur sur rue, profondeur, angles) et repérer le nord : tout le plan est à recaler dessus.','Vérifier à qui appartiennent les murs du fond et des côtés, et leur état. Les vieux murs en moellons fissurés peuvent nécessiter une démolition partielle ou un étaiement.','Parler aux voisins dont les fenêtres donnent sur la parcelle, et vérifier les règles de la mairie de Mutsamudu (hauteur autorisée, alignement sur rue, vues sur les voisins).','Largeur de la rue et accès : livraison des matériaux, passage d\'un camion de vidange ou d\'une pompe.','Existence d\'un réseau d\'eau, d\'électricité et d\'assainissement dans la rue.','Étude de sol, puis calcul de la structure par un ingénieur, pour un R+2 avec terrasse, et éventuellement un niveau de plus plus tard.'].map(t=>`<li>${t}</li>`).join('');
+}
+
+// estimation : [ouvrage, unité, qté complet, prix, qté phase 1]
+{
+const EUR=491.96775;
+const LOTS=[
+['Études et autorisations',[
+['Étude de sol (2 sondages)','ft',1,400000,1],
+['Plans d\'exécution du béton armé par un ingénieur (calculés pour le R+2)','ft',1,700000,1],
+['Bornage, permis de construire, frais administratifs','ft',1,250000,1]]],
+['Préparation, terrassement et fondations',[
+['Installation de chantier, palissade, branchement provisoire eau et électricité','ft',1,350000,1],
+['Nettoyage du terrain, tri des moellons, évacuation des déchets plastiques','ft',1,400000,1],
+['Provision pour démolition ou étaiement des vieux murs du fond','ft',1,500000,1],
+['Fouilles à la main des 12 semelles (1,40 × 1,40 × 1,30 m)','m³',31,6000,31],
+['Fouilles des longrines','m³',13,6000,13],
+['Fouille de la citerne','m³',30,6000,30],
+['Évacuation des déblais par petit camion','m³',60,7000,60],
+['Béton de propreté','m³',1.8,70000,1.8],
+['Béton armé des semelles, dont semelles excentrées le long des voisins','m³',7,160000,7],
+['Béton armé des amorces de poteaux','m³',0.9,250000,0.9],
+['Béton armé des longrines 25 × 50','m³',7,250000,7],
+['Citerne de 10 m³ en béton armé (radier, voiles, dalle, trappe)','m³',10,260000,10],
+['Enduit hydrofuge intérieur de la citerne','m²',50,6000,50],
+['Fosse septique pour 6 usagers, selon votre plan type, avec regards','ft',1,1300000,1],
+['Puisard sous le patio','ft',1,400000,1],
+['Soubassement en agglos pleins de 20','m²',20,17000,20],
+['Hérisson en moellons de basalte récupérés sur le terrain','m²',60,2500,60],
+['Traitement anti-termites et film polyane','m²',60,2100,60],
+['Dallage en béton armé de 12 cm (magasin et patio)','m²',60,15000,60]]],
+['Structure en béton armé',[
+['Poteaux 25 × 25 (complet : 3 niveaux et cage d\'escalier ; phase 1 : RDC et 1er)','m³',7.7,260000,4.8],
+['Aciers en attente en tête des poteaux, protégés contre la rouille','ft',0,150000,1],
+['Poutres 20 × 40 (complet : 3 planchers ; phase 1 : 2 planchers)','m³',14,240000,9.3],
+['Dalles pleines de 15 cm (complet : 1er, 2e, toit, édicule, buanderie ; phase 1 : 1er et dalle haute)','m²',146,36000,88],
+['Volées d\'escalier en béton armé','u',3,850000,1],
+['Auvent en béton armé de 0,60 m au-dessus de la vitrine','ml',4.6,40000,4.6],
+['Balcons sur rue','u',2,120000,1]]],
+['Maçonnerie, enduits et étanchéité',[
+['Mur de façade en agglos de 20','m²',40,15000,28],
+['Murs sur le patio en agglos de 20','m²',32,15000,22],
+['Murs propres le long des voisins en agglos de 15','m²',250,13000,176],
+['Cloisons en agglos de 10','m²',200,10000,92],
+['Acrotère, claustras et muret du patio','ml',40,25000,0],
+['Muret provisoire autour de la dalle haute du 1er','ml',0,12000,40],
+['Enduits intérieurs et plafonds','m²',870,3500,500],
+['Enduits extérieurs (façade, patio, acrotère)','m²',200,4500,90],
+['Forme de pente et étanchéité du toit-terrasse','m²',62,15000,0],
+['Étanchéité provisoire de la dalle haute du 1er (toit provisoire)','m²',0,10000,56],
+['Étanchéité des pièces d\'eau et des balcons','m²',25,8000,10]]],
+['Menuiseries et ferronnerie',[
+['Rideau métallique du magasin, 3,60 × 3,00 m','u',1,1200000,1],
+['Porte d\'entrée du logement en bois massif','u',1,450000,1],
+['Portes métalliques (patio, réserve, sortie sur la terrasse)','u',3,180000,2],
+['Portes intérieures en bois','u',9,110000,3],
+['Fenêtres en aluminium vitrées avec moustiquaires','m²',26,85000,15],
+['Grilles de défense au rez-de-chaussée et au 1er étage','m²',10,35000,10],
+['Garde-corps métalliques (balcons et patio)','ml',13.4,45000,10],
+['Main courante de l\'escalier','ml',25,15000,9],
+['Pergola du toit-terrasse','m²',27,25000,0],
+['Placards de la chambre des parents','ft',1,250000,0]]],
+['Plomberie et eau',[
+['Réseaux eau froide, eaux usées, chutes et ventilations (phase 1 : colonnes montées en attente)','ft',1,900000,0.65],
+['Appareils sanitaires posés (WC, lavabos, douches, évier, bac)','u',14,100000,5],
+['Surpresseur et réservoir de 1 m³ sur le toit','ft',1,450000,1],
+['Chauffe-eau solaire de 200 L','u',1,700000,0],
+['Gouttières, filtre et trop-plein vers la citerne','ft',1,250000,1]]],
+['Électricité et énergie',[
+['Installation électrique, deux tableaux (magasin et logement)','m²',180,7500,118],
+['Ventilateurs de plafond','u',5,45000,3],
+['Solaire 3 kWc, onduleur hybride et batteries de 5 kWh','ft',1,2200000,0]]],
+['Revêtements et finitions',[
+['Carrelage des sols intérieurs','m²',146,12000,98],
+['Carrelage extérieur du toit-terrasse','m²',27,14000,0],
+['Faïence des pièces d\'eau et de la cuisine','m²',45,13000,15],
+['Revêtement des marches d\'escalier','u',3,250000,1],
+['Peinture intérieure','m²',870,1500,500],
+['Peinture extérieure','m²',200,2000,90],
+['Isolation et faux plafond sous le toit-terrasse','m²',45,8000,0],
+['Plan de travail de cuisine maçonné et carrelé','ft',1,500000,1],
+['Nettoyage de fin de chantier','ft',1,100000,1]]]];
+const C=LOTS.flatMap((l,i)=>l[1].map(r=>[...r,i]));// [lab,u,qF,pu,q1,lot]
+const KEY='puMag2';
+const fmt=n=>Math.round(n).toLocaleString('fr-FR').replace(/ | /g,' ');
+const fq=q=>String(Math.round(q*100)/100).replace('.',',');
+// surcoût de faire en deux chantiers : seconde installation, étanchéité provisoire perdue, reprise des attentes
+const SUR=[['Seconde installation de chantier et échafaudages',650000],['Reprise des aciers en attente et raccords de béton',300000]];
+const tb=document.querySelector('#tCout tbody'),tf=document.querySelector('#tCout tfoot');
+let pu=C.map(r=>r[3]),S=1,E=1;
+const M=n=>E?fmt(n/EUR)+' €':fmt(n)+' KMF',V=n=>E?fmt(n/EUR):fmt(n),U=()=>E?'€':'KMF';
+try{const sv=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(sv)&&sv.length===C.length)pu=sv.map(Number)}catch(e){}
+function build(){let h='',k=0;
+  LOTS.forEach((l,i)=>{h+=`<tr class="lot"><td>${i}</td><td colspan="5">${l[0]}</td></tr>`;
+    l[1].forEach((r,j)=>{const q=S?r[4]:r[2];const hide=q===0?' style="display:none"':'';
+      h+=`<tr${hide}><td>${i}.${j+1}</td><td>${r[0]}</td><td class="n">${fq(q)}</td><td>${r[1]}</td><td class="n"><input id="pu${k}" type="number" min="0" step="any" inputmode="decimal" aria-label="Prix unitaire ligne ${i}.${j+1}"></td><td class="n" id="mt${k}"></td></tr>`;k++});
+    h+=`<tr class="st"><td></td><td>Sous-total lot ${i}</td><td></td><td></td><td></td><td class="n" id="st${i}"></td></tr>`});
+  tb.innerHTML=h;
+  C.forEach((r,i)=>{const e=document.getElementById('pu'+i);e.value=E?Math.round(pu[i]/EUR*100)/100:pu[i];e.addEventListener('input',()=>{pu[i]=Math.max(0,Number(e.value)||0)*(E?EUR:1);try{localStorage.setItem(KEY,JSON.stringify(pu))}catch(x){}calc()})});
+  calc()}
+function calc(){const lF=LOTS.map(()=>0),l1=LOTS.map(()=>0);
+  C.forEach((r,i)=>{lF[r[5]]+=r[2]*pu[i];l1[r[5]]+=r[4]*pu[i];document.getElementById('mt'+i).textContent=V((S?r[4]:r[2])*pu[i])});
+  const L=S?l1:lF;L.forEach((v,i)=>document.getElementById('st'+i).textContent=V(v));
+  document.getElementById('hPU').textContent='Prix unitaire ('+U()+')';document.getElementById('hMT').textContent='Montant ('+U()+')';document.getElementById('cmpT').textContent='Comparaison par lot ('+U()+')';
+  const tF=lF.reduce((a,b)=>a+b,0),t1=l1.reduce((a,b)=>a+b,0);
+  const prov=C.filter(r=>r[2]===0).reduce((a,r)=>a+r[4]*pu[C.indexOf(r)],0);// ouvrages provisoires de la phase 1
+  const sur=SUR.reduce((a,x)=>a+x[1],0);
+  const t2=tF-t1+prov+sur;// reste : complet - phase 1 + ce qui est perdu ou refait
+  const a1=t1*1.1,a2=t2*1.1,aF=tF*1.1;const t=S?t1:tF,a=S?a1:aF;
+  tf.innerHTML=`<tr><td></td><td>Total hors aléas</td><td></td><td></td><td></td><td class="n">${V(t)}</td></tr><tr><td></td><td>Aléas, 10 %</td><td></td><td></td><td></td><td class="n">${V(t*.1)}</td></tr><tr><td></td><td>Total avec aléas</td><td></td><td></td><td></td><td class="n">${V(a)}</td></tr>`;
+  document.querySelector('#tLots tbody').innerHTML=LOTS.map((l,i)=>{const r2=lF[i]-l1[i]+C.filter(r=>r[5]===i&&r[2]===0).reduce((s,r)=>s+r[4]*pu[C.indexOf(r)],0);return `<tr><td>${i}. ${l[0]}</td><td class="n">${V(l1[i])}</td><td class="n">${V(r2)}</td><td class="n">${V(lF[i])}</td></tr>`}).join('')
+    +`<tr><td>Surcoût des deux chantiers (installation, reprises)</td><td class="n">0</td><td class="n">${V(sur)}</td><td class="n">0</td></tr>`;
+  document.querySelector('#tLots tfoot').innerHTML=`<tr><td>Total hors aléas</td><td class="n">${V(t1)}</td><td class="n">${V(t2)}</td><td class="n">${V(tF)}</td></tr><tr><td>Total avec aléas de 10 %</td><td class="n">${V(a1)}</td><td class="n">${V(a2)}</td><td class="n">${V(aF)}</td></tr><tr><td>${E?'En francs comoriens':'En euros'}, aléas compris</td><td class="n">${E?fmt(a1):fmt(a1/EUR)}</td><td class="n">${E?fmt(a2):fmt(a2/EUR)}</td><td class="n">${E?fmt(aF):fmt(aF/EUR)}</td></tr>`;
+  const r=x=>E?fmt(Math.round(x/EUR/100)*100)+' €':fmt(Math.round(x/1e5)*1e5)+' KMF';
+  const o=x=>E?'≈ '+fmt(Math.round(x/1e5)*1e5)+' KMF':'≈ '+fmt(Math.round(x/EUR/100)*100)+' €';
+  const fr=x=>E?fmt(Math.round(x*.8/EUR/1000)*1000)+' à '+fmt(Math.round(x*1.2/EUR/1000)*1000)+' €':(x*.8/1e6).toFixed(0)+' à '+(x*1.2/1e6).toFixed(0)+' M KMF';
+  document.getElementById('coutK').innerHTML=(S?[[M(a1),'phase 1, aléas compris'],[o(a1),'au taux fixe 1 € = 491,968 KMF'],[fr(a1),'fourchette à ± 20 %'],[M(a2),'reste pour la phase 2 (2e étage, terrasse)'],[M(a1+a2-aF),'surcoût de construire en deux fois']]
+    :[[M(aF),'bâtiment complet, aléas compris'],[o(aF),'au taux fixe 1 € = 491,968 KMF'],[fr(aF),'fourchette à ± 20 %'],[M(aF/188),'par m² construit (environ 188 m²)'],[M(a1),'dont phase 1 si l\'on construit en deux fois']]).map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  document.getElementById('coutTitre').textContent=S?'Coût de la phase 1 : magasin et 1er étage':'Coût du bâtiment complet R+2';
+  document.getElementById('detT').textContent=S?'Détail par ouvrage, phase 1':'Détail par ouvrage, bâtiment complet';
+  document.getElementById('coutLead').textContent=S
+    ?`Le magasin et le 1er étage terminés, sur des fondations et des poteaux prévus pour le R+2, coûtent environ ${r(a1)} (${o(a1).slice(2)}), aléas compris. C'est ${Math.round(a1/aF*100)} % du bâtiment complet, pour environ 63 % de la surface : les fondations, la citerne et la fosse sont payées en entier dès la phase 1. Le 2e étage et la terrasse coûteront ensuite environ ${r(a2)}.`
+    :`Le bâtiment complet, construit en une seule fois, du nettoyage du terrain aux peintures, coûte environ ${r(aF)} (${o(aF).slice(2)}), aléas compris. Construit en deux fois, il coûterait environ ${r(a1+a2)}.`}
+document.querySelectorAll('.seg .btn.cur').forEach(bt=>bt.addEventListener('click',()=>{E=Number(bt.dataset.c);document.querySelectorAll('.seg .btn.cur').forEach(x=>x.setAttribute('aria-pressed',x===bt));build()}));
+document.querySelectorAll('.seg .btn[data-s]').forEach(bt=>bt.addEventListener('click',()=>{S=Number(bt.dataset.s);document.querySelectorAll('.seg .btn[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===bt));build()}));
+document.getElementById('coutReset').addEventListener('click',()=>{pu=C.map(r=>r[3]);try{localStorage.removeItem(KEY)}catch(x){}build()});
+build();
+}
+</script>
+</body>
+</html>
