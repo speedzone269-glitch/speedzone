@@ -11,7 +11,7 @@ Prototype cliquable : [`market/index.html`](index.html) (PWA mobile, données de
 
 | Service | Fonctionnement | Comment on gagne de l'argent | Difficulté |
 |---|---|---|---|
-| 🛒 **Courses / packs** | Le client paie en € en France, l'entrepôt de Moroni (puis Mutsamudu, Fomboni) prépare et livre | Marge produit 15–25 % + frais de livraison | Moyenne (stock + livreurs) |
+| 🛒 **Courses / packs** | Le client paie en € en France, l'entrepôt de **Mutsamudu** prépare et livre dans tout Anjouan (puis Moroni, Fomboni) | Marge produit 15–25 % + frais de livraison | Moyenne (stock + livreurs) |
 | 📱 **Recharge crédit / data** | API d'un agrégateur (Ding, Reloadly, DT One…) ou accord direct avec les opérateurs | Commission 3–8 % | **Facile — à lancer en premier** |
 | 💸 **Envoi d'argent** | Via un **partenaire agréé** (on devient son agent ou on intègre son API) | Frais fixes + petite marge de change | Élevée (réglementée) |
 | 📦 **Colis maritime** | Le métier actuel de SPEEDZONE (groupage LCL), déjà outillé (`index.html`) | Tarif au m³ / W/M | Déjà en place ✓ |
@@ -39,15 +39,27 @@ propres conteneurs**, ce qui donne une meilleure marge que les concurrents qui a
 
 ## 3. Feuille de route
 
-### Phase 1 — MVP (≈ 2–3 mois)
-- Boutique : ~80 produits + 5 packs, **une seule île (Ngazidja / Moroni)**.
+### Phase 1 — MVP Anjouan (≈ 2–3 mois)
+- Boutique : ~80 produits + 5 packs, **une seule île : Ndzuani (Anjouan)**, base logistique à **Mutsamudu**
+  (arrivée des conteneurs SPEEDZONE au port → stock directement sur place, sans transfert inter-îles).
+- Zones et délais de livraison (frais indicatifs, modifiables dans `CONFIG.ZONES`) :
+
+  | Zone | Localités | Délai | Frais |
+  |---|---|---|---|
+  | 1 — Centre | Mutsamudu, Mirontsy, Ouani | 24 h | 2,90 – 3,90 € |
+  | 2 — Côtes nord & est | Bambao Mtsanga, Domoni, Tsembéhou | 48 h | 4,90 € |
+  | 3 — Ouest | Sima, Bandrani, Koni-Djodjo | 48 h | 5,90 € |
+  | 4 — Sud | Mrémani, Moya, Pomoni | 72 h | 6,90 – 7,90 € |
+
+- Points de retrait gratuits : entrepôt SPEEDZONE Mutsamudu, Domoni, Ouani, Sima (commerces partenaires).
+- Commencer par les **zones 1 et 2** (forte population, routes praticables), ouvrir les zones 3–4 dès que les volumes le justifient.
 - Recharge crédit via un agrégateur.
 - Paiement carte (Stripe), PayPal.
 - Livraison : 2–3 livreurs, **photo de remise** envoyée au client sur WhatsApp.
 - Back-office simple : commandes, préparation, statut de livraison.
 
 ### Phase 2 — Extension (mois 4–8)
-- Ndzuani et Mwali (points de retrait d'abord, domicile ensuite).
+- Ngazidja puis Mwali (points de retrait d'abord, domicile ensuite) — la page d'accueil collecte déjà les demandes « Être prévenu ».
 - Envoi d'argent via le partenaire agréé.
 - Application iOS / Android (la PWA actuelle peut être empaquetée avec Capacitor).
 - Abonnements « panier mensuel pour maman ».
@@ -102,5 +114,6 @@ propres conteneurs**, ce qui donne une meilleure marge que les concurrents qui a
 2. Contacter 2–3 établissements de paiement agréés couvrant les Comores pour un partenariat agent.
 3. Ouvrir un compte chez un agrégateur de recharges et vérifier la couverture des opérateurs comoriens.
 4. Fixer le catalogue de lancement et les fournisseurs (France / Dubaï / local).
-5. Sécuriser un entrepôt à Moroni et recruter les premiers livreurs.
-6. Passer le prototype en version connectée (comptes, paiements réels, back-office).
+5. Sécuriser un entrepôt à Mutsamudu (près du port), 2–3 livreurs à moto + 1 véhicule utilitaire, et signer 3 commerces points relais (Domoni, Ouani, Sima).
+6. Confirmer les frais de livraison réels par zone (carburant, temps de trajet) et ajuster `CONFIG.ZONES`.
+7. Passer le prototype en version connectée (comptes, paiements réels, back-office).
