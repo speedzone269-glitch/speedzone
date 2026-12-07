@@ -117,3 +117,28 @@ propres conteneurs**, ce qui donne une meilleure marge que les concurrents qui a
 5. Sécuriser un entrepôt à Mutsamudu (près du port), 2–3 livreurs à moto + 1 véhicule utilitaire, et signer 3 commerces points relais (Domoni, Ouani, Sima).
 6. Confirmer les frais de livraison réels par zone (carburant, temps de trajet) et ajuster `CONFIG.ZONES`.
 7. Passer le prototype en version connectée (comptes, paiements réels, back-office).
+
+---
+
+## 8. Back-office Mutsamudu (`admin.html`)
+
+Prototype utilisable sur PC, tablette ou téléphone par l'équipe de l'entrepôt.
+
+| Écran | Rôle |
+|---|---|
+| Tableau de bord | Commandes du jour, encaissé, à préparer, en route, transferts à payer, alertes stock |
+| Commandes | Recherche et filtres (statut, tournée, domicile/relais), fiche détaillée, annulation, WhatsApp au proche, bon imprimable |
+| Préparation | Lancement en lot (décrémente le stock), **liste de prélèvement consolidée** imprimable, check-list par colis, « Colis prêt » |
+| Tournées | Colis prêts groupés par tournée (Centre, Nord-Est, Ouest, Sud), affectation d'un livreur, feuille de route imprimable, **remise avec photo** ou échec (motif) |
+| Points relais | Colis en attente par relais, relance WhatsApp après 3 jours, remise avec contrôle d'identité |
+| Transferts | Recherche par code de retrait, contrôle de la pièce d'identité, liquidités KMF à prévoir |
+| Stock | Niveaux, seuils d'alerte, ajustements, inventaire, **réception conteneur**, historique des mouvements |
+| Livreurs & réglages | Équipe, code d'accès, seuil d'alerte |
+
+Circuit d'une commande : **Nouvelle → En préparation → Prête → En route / Au relais → Livrée / Retirée.**
+Chaque changement est visible en direct dans l'appli client, photo de remise comprise.
+
+**Limites du prototype**, à traiter lors du passage en production :
+- les données sont dans le navigateur (localStorage). Il faut une base partagée (ex. Supabase) pour que l'entrepôt, les livreurs et les clients voient les mêmes données ;
+- le code d'accès n'est pas une vraie sécurité. Il faut des comptes par employé, avec des rôles (préparateur, livreur, caissier, responsable) ;
+- les messages WhatsApp s'ouvrent manuellement (liens wa.me). À automatiser avec l'API WhatsApp Business.

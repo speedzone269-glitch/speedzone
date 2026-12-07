@@ -329,76 +329,12 @@
 <div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
 <div class="toast" id="toast"></div>
 
+<script src="shared.js"></script>
 <script>
-/* =========================================================
-   CONFIGURATION — à adapter (prix, frais, opérateurs…)
-   ========================================================= */
-const CONFIG = {
-  KMF_PER_EUR: 491.96775,            // parité fixe euro / franc comorien
-  // Île de lancement : Ndzuani (Anjouan). Frais à domicile (€) et délai par localité.
-  ISLAND: 'Ndzuani (Anjouan)',
-  ZONES: [
-    { id:'mutsamudu', n:'Mutsamudu',          fee:2.90, d:'24 h' },
-    { id:'mirontsy',  n:'Mirontsy',           fee:2.90, d:'24 h' },
-    { id:'ouani',     n:'Ouani (aéroport)',   fee:3.90, d:'24 h' },
-    { id:'bambao',    n:'Bambao Mtsanga',     fee:4.90, d:'48 h' },
-    { id:'domoni',    n:'Domoni',             fee:4.90, d:'48 h' },
-    { id:'tsembehou', n:'Tsembéhou',          fee:4.90, d:'48 h' },
-    { id:'sima',      n:'Sima',               fee:5.90, d:'48 h' },
-    { id:'bandrani',  n:'Bandrani',           fee:5.90, d:'48 h' },
-    { id:'koni',      n:'Koni-Djodjo',        fee:5.90, d:'48 h' },
-    { id:'mremani',   n:'Mrémani',            fee:6.90, d:'72 h' },
-    { id:'moya',      n:'Moya',               fee:7.90, d:'72 h' },
-    { id:'pomoni',    n:'Pomoni',             fee:7.90, d:'72 h' },
-  ],
-  SOON: ['Ngazidja (Grande Comore)', 'Mwali (Mohéli)'],
-  RELAYS: ['Entrepôt SPEEDZONE — Mutsamudu', 'Point relais — Domoni', 'Point relais — Ouani', 'Point relais — Sima'],
-  FREE_DELIVERY_FROM: 60,             // livraison offerte dès (€)
-  MONEY_FEES: [ [100, 4.90], [300, 7.90], [700, 12.90], [Infinity, 0.019] ], // ≤ seuil → frais fixe ; au-delà → %
-  MONEY_MODE_EXTRA: { cash: 0, mobile: 0, home: 3.00 },
-  TOPUP_FEE_PCT: 0.06,
-  OPERATORS: ['Opérateur 1', 'Opérateur 2'], // remplacer par les opérateurs partenaires
-  TOPUP_AMOUNTS: { credit: [1000, 2500, 5000, 10000, 20000, 50000], data: [1500, 3000, 6000, 12000, 25000, 40000] },
-};
-
-const CATS = [
-  ['all','Tout'],['packs','Packs'],['epicerie','Épicerie'],['frais','Viandes & frais'],
-  ['boissons','Boissons'],['hygiene','Hygiène & maison'],['bebe','Bébé'],['energie','Gaz & énergie']
-];
-const BG = { packs:'#f1e8d3', epicerie:'#fbe3df', frais:'#ffe9d6', boissons:'#e3edf5', hygiene:'#ede7fb', bebe:'#fdeef5', energie:'#dff2e6' };
-const PRODUCTS = [
-  { id:'p1', cat:'packs', e:'🧺', n:'Pack Famille Essentiel', u:'Riz 25kg, huile 5L, sucre 5kg, lait x12', p:54.90, old:61.20, stock:true, best:true },
-  { id:'p2', cat:'packs', e:'🌙', n:'Pack Ramadan', u:'Dattes, riz, farine, sucre, lait, thé', p:69.00, stock:true },
-  { id:'p3', cat:'packs', e:'🎓', n:'Pack Rentrée scolaire', u:'Fournitures + cartable', p:34.50, stock:true },
-  { id:'p4', cat:'packs', e:'🍗', n:'Pack Mabawa & Riz', u:'Ailes de poulet 10kg + riz 10kg', p:47.90, stock:true, best:true },
-  { id:'e1', cat:'epicerie', e:'🍚', n:'Riz parfumé', u:'Sac 25 kg', p:29.90, stock:true, best:true },
-  { id:'e2', cat:'epicerie', e:'🍚', n:'Riz basmati', u:'Sac 5 kg', p:16.50, stock:true },
-  { id:'e3', cat:'epicerie', e:'🫒', n:'Huile végétale', u:'Bidon 5 L', p:12.90, stock:true, best:true },
-  { id:'e4', cat:'epicerie', e:'🧂', n:'Sucre en poudre', u:'Sac 5 kg', p:6.90, stock:true },
-  { id:'e5', cat:'epicerie', e:'🌾', n:'Farine de blé', u:'Sac 10 kg', p:9.80, stock:true },
-  { id:'e6', cat:'epicerie', e:'🌽', n:'Farine de maïs', u:'1 kg', p:2.90, stock:false },
-  { id:'e7', cat:'epicerie', e:'🥫', n:'Lait concentré sucré', u:'Carton 24 × 390 g', p:24.50, stock:true },
-  { id:'e8', cat:'epicerie', e:'🧈', n:'Ghee (beurre clarifié)', u:'Boîte 1 kg', p:6.95, stock:true },
-  { id:'e9', cat:'epicerie', e:'🍝', n:'Spaghettis', u:'Carton 20 × 500 g', p:14.20, stock:true },
-  { id:'f1', cat:'frais', e:'🍗', n:'Ailes de poulet (mabawa)', u:'Carton 10 kg', p:27.00, stock:true, best:true },
-  { id:'f2', cat:'frais', e:'🐟', n:'Poisson frais du jour', u:'2 kg — selon arrivage', p:14.00, stock:true },
-  { id:'f3', cat:'frais', e:'🥚', n:'Œufs', u:'Plateau de 30', p:7.50, stock:true },
-  { id:'b1', cat:'boissons', e:'💧', n:'Eau minérale', u:'Pack 6 × 1,5 L', p:4.20, stock:true },
-  { id:'b2', cat:'boissons', e:'🧃', n:'Jus de fruits', u:'Carton 12 × 1 L', p:13.50, stock:true },
-  { id:'b3', cat:'boissons', e:'🍵', n:'Thé noir', u:'Boîte 100 sachets', p:3.90, stock:true },
-  { id:'h1', cat:'hygiene', e:'🧼', n:'Savon de ménage', u:'Lot de 10', p:5.90, stock:true },
-  { id:'h2', cat:'hygiene', e:'🧴', n:'Lessive en poudre', u:'5 kg', p:11.90, stock:true },
-  { id:'h3', cat:'hygiene', e:'🦟', n:'Moustiquaire imprégnée', u:'2 places', p:9.90, stock:true },
-  { id:'k1', cat:'bebe', e:'🍼', n:'Lait infantile 2ᵉ âge', u:'Boîte 900 g', p:18.90, stock:true },
-  { id:'k2', cat:'bebe', e:'👶', n:'Couches T4', u:'Paquet de 60', p:16.90, stock:true },
-  { id:'g1', cat:'energie', e:'🔥', n:'Recharge bouteille de gaz', u:'12,5 kg — échange', p:21.00, stock:true },
-  { id:'g2', cat:'energie', e:'🔦', n:'Lampe solaire rechargeable', u:'Avec port USB', p:15.90, stock:true },
-];
-
 /* =========================================================
    ÉTAT (localStorage)
    ========================================================= */
-const KEY = 'szmarket_v2';
+const KEY = MARKET_KEY;
 const S = Object.assign({
   cart: {},
   history: [],
@@ -440,13 +376,14 @@ document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dat
 /* ---------- Produits ---------- */
 function cardHTML(p){
   const q = S.cart[p.id] || 0;
-  const action = !p.stock
+  const ok = isInStock(p);
+  const action = !ok
     ? `<button class="add" disabled>Épuisé</button>`
     : q ? `<div class="qty"><button onclick="setQty('${p.id}',-1)">−</button><b>${q}</b><button onclick="setQty('${p.id}',1)">+</button></div>`
         : `<button class="add" onclick="setQty('${p.id}',1)">+ Ajouter</button>`;
   return `<div class="card">
     <div class="thumb" style="background:${BG[p.cat]}">${p.e}
-      <span class="tag ${p.stock?'in':'out'}">${p.stock?'En stock':'Épuisé'}</span>
+      <span class="tag ${ok?'in':'out'}">${ok?'En stock':'Épuisé'}</span>
       ${p.old?`<span class="tag promo">-${Math.round((1-p.p/p.old)*100)}%</span>`:''}
     </div>
     <div class="name">${p.n}</div><div class="unit">${p.u}</div>
@@ -544,8 +481,11 @@ function placeOrder(total){
   let r = ck.recip==='new' ? readNewRecipient('ck') : S.recipients.find(x=>x.id===ck.recip);
   if(!r) return;
   const z = Z(r.zone);
-  const o = { type:'order', ref:ref('CMD'), date:Date.now(), total, to:r.name, island:r.island, place: ck.mode==='relay' ? ck.relay : (z?z.n:''),
-    items:Object.entries(S.cart).map(([id,q])=>`${q}× ${P(id).n}`), status:0 };
+  const lines = Object.entries(S.cart).map(([id,q])=>({ id, q, p:P(id).p }));
+  const o = { type:'order', ref:ref('CMD'), date:Date.now(), total, to:r.name, phone:r.phone, island:r.island,
+    zone:r.zone, city:r.city||'', mode:ck.mode, relay: ck.mode==='relay' ? ck.relay : null,
+    place: ck.mode==='relay' ? ck.relay : (z?z.n:''), msg:($('ckMsg')?.value||'').trim(), pay:ck.pay,
+    lines, items:lines.map(l=>`${l.q}× ${P(l.id).n}`), status:0 };
   S.history.unshift(o); S.cart={}; ck.recip=r.id; save(); renderAll();
   success('Commande confirmée', ck.mode==='relay' ? `${esc(r.name)} sera prévenu(e) par SMS dès que la commande est prête au point de retrait (${esc(ck.relay)}).` : `${esc(r.name)} sera livré(e) à ${esc(z?z.n:'')} sous ${z?z.d:'72 h'}. Vous recevrez une photo à la remise.`, o.ref, o);
 }
@@ -556,7 +496,11 @@ function success(title, text, r, o){
     <button class="btn dark" style="margin-top:18px" onclick="closeSheet();go('account')">Suivre dans mon compte</button>`, 'done');
 }
 const STATUS = ['Reçue','Préparation','En route','Livrée'];
-function statusSteps(o){ return `<div class="steps">${STATUS.map((s,i)=>`<div class="s ${i<=o.status?'done':''}"><i></i>${s}</div>`).join('')}</div>`; }
+const STATUS_RELAY = ['Reçue','Préparation','Au relais','Retirée'];
+const statusLabel = o => o.status === -1 ? 'Annulée'
+  : o.type==='money' ? (o.status===3 ? 'Payé' : 'Disponible')
+  : (o.mode==='relay' ? STATUS_RELAY : STATUS)[o.status];
+function statusSteps(o){ if (o.status<0) return ''; const L = o.mode==='relay' ? STATUS_RELAY : STATUS; return `<div class="steps">${L.map((s,i)=>`<div class="s ${i<=o.status?'done':''}"><i></i>${s}</div>`).join('')}</div>`; }
 
 /* ---------- Envoi d'argent ---------- */
 let m = { mode:'cash', recip:null };
@@ -585,7 +529,7 @@ function sendMoney(){
   if(!r) return;
   const modeTxt = { cash:'Retrait en agence', mobile:'Mobile money', home:'Livraison à domicile' }[m.mode];
   const code = String(Math.floor(100000+Math.random()*900000));
-  const o = { type:'money', ref:ref('TRF'), date:Date.now(), total:a+fee, to:r.name, island:r.island, kmf:a*CONFIG.KMF_PER_EUR, mode:modeTxt, code, status:1 };
+  const o = { type:'money', ref:ref('TRF'), date:Date.now(), total:a+fee, to:r.name, phone:r.phone, island:r.island, zone:r.zone, kmf:a*CONFIG.KMF_PER_EUR, mode:modeTxt, reason:$('mReason').value, code, status:1 };
   S.history.unshift(o); m.recip=r.id; save(); renderMoneyRecip();
   success('Transfert envoyé', `${kmf(o.kmf)} pour ${esc(r.name)} · ${modeTxt}.<br>Code de retrait à communiquer : <b>${code}</b>`, o.ref);
 }
@@ -637,15 +581,15 @@ const ICONS = { order:['🛒','#fbe3df','Courses'], money:['💸','#dff2e6','Tra
 function renderAccount(){
   $('accRecip').innerHTML = S.recipients.length ? S.recipients.map(r=>`<div class="hist"><div class="ic" style="background:var(--sand)">👤</div>
     <div class="info"><b>${esc(r.name)}</b><span>${esc(r.phone)} · ${esc(zoneName(r))}${r.city?' · '+esc(r.city):''}</span></div></div>`).join('') : '<div class="empty">Aucun proche enregistré</div>';
-  $('accHist').innerHTML = S.history.length ? S.history.map((o,i)=>{ const [e,bg,l]=ICONS[o.type];
+  // Les données de démo générées par le back-office n'appartiennent pas à ce client
+  const mine = S.history.map((o,i)=>[o,i]).filter(([o])=>!o.seed);
+  $('accHist').innerHTML = mine.length ? mine.map(([o,i])=>{ const [e,bg,l]=ICONS[o.type];
     return `<div class="hist" onclick="showHist(${i})" style="cursor:pointer"><div class="ic" style="background:${bg}">${e}</div>
     <div class="info"><b>${l} · ${esc(o.to)}</b><span>${new Date(o.date).toLocaleDateString('fr-FR')} · ${o.ref} · ${eur(o.total)}</span></div>
-    <span class="st s${o.status}">${o.type==='money'&&o.status===1?'Disponible':STATUS[o.status]}</span></div>`}).join('') : '<div class="empty"><div>🧾</div>Aucune opération pour le moment</div>';
+    <span class="st s${Math.max(0,o.status)}">${statusLabel(o)}</span></div>`}).join('') : '<div class="empty"><div>🧾</div>Aucune opération pour le moment</div>';
 }
 function showHist(i){
   const o = S.history[i];
-  // Démo : faire avancer le statut à chaque consultation d'une commande
-  if (o.type==='order' && o.status<3){ o.status++; save(); renderAccount(); }
   openSheet(`<div class="sheet-head"><h3>${ICONS[o.type][2]} ${o.ref}</h3><button class="x" onclick="closeSheet()">×</button></div>
     <div class="panel"><div class="sum"><span class="muted">Bénéficiaire</span><b>${esc(o.to)}</b></div>
     ${o.island?`<div class="sum"><span class="muted">Île</span><span>${esc(o.island)}</span></div>`:''}
@@ -656,8 +600,12 @@ function showHist(i){
     ${o.op?`<div class="sum"><span class="muted">Opérateur</span><span>${esc(o.op)}</span></div>`:''}
     ${o.items?`<div style="margin-top:8px;font-size:14px">${o.items.map(esc).join('<br>')}</div>`:''}
     <div class="sum total"><span>Payé</span><span>${eur(o.total)}</span></div>
-    ${o.type==='order'?statusSteps(o):''}</div>
-    ${o.type==='order'?'<p class="sub" style="text-align:center;font-size:12px">Démo : chaque ouverture fait avancer le statut.</p>':''}`, 'hist');
+    ${o.type==='order'?statusSteps(o):''}
+    ${o.driver&&o.status===2?`<div class="sub" style="font-size:13px;margin-top:8px">🛵 En route avec ${esc(o.driver)}</div>`:''}
+    ${o.paidAt?`<div class="sum"><span class="muted">Payé le</span><span>${new Date(o.paidAt).toLocaleString('fr-FR')}</span></div>`:''}</div>
+    ${o.proof?`<div class="panel"><label>Preuve de remise</label>
+      ${o.proof.photo?`<img src="${o.proof.photo}" alt="Photo de remise" style="width:100%;border-radius:12px;margin-top:4px">`:''}
+      <div class="sub" style="font-size:13px;margin-top:8px">Remis à <b>${esc(o.proof.receiver)}</b> le ${new Date(o.proof.at).toLocaleString('fr-FR')}${o.driver?' par '+esc(o.driver):''}</div></div>`:''}`, 'hist');
 }
 function addRecipientSheet(){
   openSheet(`<div class="sheet-head"><h3>Nouveau proche</h3><button class="x" onclick="closeSheet()">×</button></div>
@@ -671,6 +619,10 @@ function addRecipientSheet(){
 function resetDemo(){ if(confirm('Effacer panier, historique et proches de la démo ?')){ localStorage.removeItem(KEY); location.reload(); } }
 
 /* ---------- Init ---------- */
+window.addEventListener('storage', e => {
+  if (e.key === KEY) { Object.assign(S, JSON.parse(e.newValue||'{}')); renderAccount(); }
+  if (e.key === KEY || e.key === ADMIN_KEY) renderAll();
+});
 fillZones('mZone'); renderAll(); calcMoney(); renderMoneyRecip(); renderTopup();
 </script>
 </body>
