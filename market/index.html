@@ -252,6 +252,7 @@
     <!-- ============ ENVOI D'ARGENT ============ -->
     <section class="view" id="v-money">
       <h2>Envoyer de l'argent</h2>
+      <div class="note remote-soon" style="display:none;margin:0 0 12px">⏳ <b>Bientôt disponible.</b> L'envoi d'argent ouvrira avec notre partenaire agréé. Le simulateur ci-dessous reste utilisable.</div>
       <div class="panel">
         <label>Vous envoyez</label>
         <div class="flex"><input class="field" id="mEur" type="number" inputmode="decimal" value="100" min="10" max="2000" oninput="calcMoney()" style="font-size:22px;font-weight:700"><b style="margin-left:10px">EUR</b></div>
@@ -287,6 +288,7 @@
     <!-- ============ RECHARGE ============ -->
     <section class="view" id="v-topup">
       <h2>Recharger un téléphone</h2>
+      <div class="note remote-soon" style="display:none;margin:0 0 12px">⏳ <b>Bientôt disponible.</b> La recharge en ligne ouvrira très prochainement.</div>
       <div class="panel">
         <label>Opérateur</label>
         <div class="ops" id="tOps"></div>
@@ -304,15 +306,25 @@
 
     <!-- ============ COMPTE ============ -->
     <section class="view" id="v-account">
+      <div class="panel" id="accLogin" style="display:none">
+        <b style="font-size:17px">Connexion</b>
+        <p class="sub" style="margin:6px 0 4px">Recevez un lien de connexion par e-mail (pas de mot de passe à retenir).</p>
+        <label for="loginEmail">E-mail</label>
+        <input class="field" id="loginEmail" type="email" inputmode="email" autocomplete="email" placeholder="vous@exemple.fr">
+        <button class="btn" style="margin-top:12px" onclick="sendLoginLink()">Recevoir le lien</button>
+      </div>
+      <div id="accMain">
       <div class="panel flex" style="gap:14px;justify-content:flex-start">
         <div style="width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--brass);display:grid;place-items:center;font-weight:700;font-size:20px">SZ</div>
-        <div><b style="font-size:17px">Mon compte</b><div class="sub">Client diaspora · France</div></div>
+        <div style="flex:1;min-width:0"><b style="font-size:17px">Mon compte</b><div class="sub" id="accWho">Client diaspora · France</div></div>
+        <button class="link" id="logoutBtn" style="display:none" onclick="logout()">Se déconnecter</button>
       </div>
       <div class="flex"><h2>Mes proches</h2><button class="link" onclick="addRecipientSheet()">+ Ajouter</button></div>
       <div class="panel" id="accRecip"></div>
       <h2>Historique</h2>
       <div class="panel" id="accHist"></div>
-      <button class="btn ghost" onclick="resetDemo()">Réinitialiser la démo</button>
+      <button class="btn ghost" id="resetBtn" onclick="resetDemo()">Réinitialiser la démo</button>
+      </div>
     </section>
   </main>
 
@@ -330,6 +342,8 @@
 <div class="toast" id="toast"></div>
 
 <script src="shared.js"></script>
+<script src="config.js"></script>
+<script src="backend.js"></script>
 <script>
 /* =========================================================
    ÉTAT (localStorage)
@@ -343,7 +357,8 @@ const S = Object.assign({
     { id:'r2', name:'Oncle Said', phone:'+269 345 67 89', island:'Ndzuani (Anjouan)', zone:'domoni', city:'Près de la grande mosquée' },
   ],
 }, JSON.parse(localStorage.getItem(KEY) || '{}'));
-const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+// En mode connecté, seul le panier reste dans le navigateur (le reste est sur le serveur).
+const save = () => localStorage.setItem(KEY, JSON.stringify(SZ.remote ? { cart:S.cart } : S));
 
 const eur = v => v.toLocaleString('fr-FR', { style:'currency', currency:'EUR' });
 const kmf = v => Math.round(v).toLocaleString('fr-FR') + ' KMF';
@@ -477,7 +492,25 @@ function readNewRecipient(prefix){
   const r={ id:'r'+Date.now(), name, phone, island:CONFIG.ISLAND, zone:$(prefix+'Zone').value, city:$(prefix+'City')?.value.trim()||'' };
   S.recipients.push(r); return r;
 }
+async function placeOrderRemote(){
+  if (!USER) { closeSheet(); go('account'); return toast('Connectez-vous pour commander'); }
+  const payload = { lines:Object.entries(S.cart).map(([id,q])=>({ id, q })), mode:ck.mode, relay: ck.mode==='relay' ? ck.relay : null, msg:($('ckMsg')?.value||'').trim() };
+  if (ck.recip==='new') {
+    const name=$('ckName').value.trim(), phone=$('ckPhone').value.trim();
+    if (!name || !phone) return toast('Renseignez le nom et le téléphone');
+    payload.recipient = { name, phone, zone:$('ckZone').value, landmark:$('ckCity').value.trim() };
+  } else payload.recipient_id = ck.recip;
+  const btn = document.querySelector('#sheet .btn'); if (btn) { btn.disabled = true; btn.textContent = 'Redirection vers le paiement…'; }
+  try {
+    const { url } = await SZ.checkout(payload);
+    save();                       // le panier est vidé au retour, une fois le paiement confirmé
+    location.href = url;          // page de paiement sécurisée Stripe
+  } catch (e) {
+    toast(e.message); if (btn) { btn.disabled = false; btn.textContent = 'Réessayer le paiement'; }
+  }
+}
 function placeOrder(total){
+  if (SZ.remote) return placeOrderRemote();
   let r = ck.recip==='new' ? readNewRecipient('ck') : S.recipients.find(x=>x.id===ck.recip);
   if(!r) return;
   const z = Z(r.zone);
@@ -497,7 +530,7 @@ function success(title, text, r, o){
 }
 const STATUS = ['Reçue','Préparation','En route','Livrée'];
 const STATUS_RELAY = ['Reçue','Préparation','Au relais','Retirée'];
-const statusLabel = o => o.status === -1 ? 'Annulée'
+const statusLabel = o => o.payment === 'pending' ? 'Paiement en attente' : o.payment === 'refunded' ? 'Remboursée' : o.status === -1 ? 'Annulée'
   : o.type==='money' ? (o.status===3 ? 'Payé' : 'Disponible')
   : (o.mode==='relay' ? STATUS_RELAY : STATUS)[o.status];
 function statusSteps(o){ if (o.status<0) return ''; const L = o.mode==='relay' ? STATUS_RELAY : STATUS; return `<div class="steps">${L.map((s,i)=>`<div class="s ${i<=o.status?'done':''}"><i></i>${s}</div>`).join('')}</div>`; }
@@ -523,6 +556,7 @@ function renderMoneyRecip(){
 function mPick(id){ m.recip=id; renderMoneyRecip(); }
 document.querySelectorAll('#mMode button').forEach(b=>b.onclick=()=>{ m.mode=b.dataset.v; document.querySelectorAll('#mMode button').forEach(x=>x.classList.toggle('on',x===b)); calcMoney(); });
 function sendMoney(){
+  if (SZ.remote) return toast('Bientôt disponible avec notre partenaire agréé');
   const { a, fee } = calcMoney();
   if (a < 10 || a > 2000) return toast('Montant entre 10 € et 2 000 €');
   const r = m.recip==='new' ? readNewRecipient('m') : S.recipients.find(x=>x.id===m.recip);
@@ -545,6 +579,7 @@ function renderTopup(){
 }
 document.querySelectorAll('#tType button').forEach(b=>b.onclick=()=>{ t.type=b.dataset.v; document.querySelectorAll('#tType button').forEach(x=>x.classList.toggle('on',x===b)); renderTopup(); });
 function topup(){
+  if (SZ.remote) return toast('Bientôt disponible');
   const num = $('tPhone').value.replace(/\s/g,'');
   if (!/^[3-4]\d{6}$/.test(num)) return toast('Numéro comorien à 7 chiffres (ex : 3XX XX XX)');
   const total = t.amt/CONFIG.KMF_PER_EUR*(1+CONFIG.TOPUP_FEE_PCT);
@@ -579,6 +614,12 @@ function calcParcel(){
 /* ---------- Compte ---------- */
 const ICONS = { order:['🛒','#fbe3df','Courses'], money:['💸','#dff2e6','Transfert'], topup:['📱','#e3edf5','Recharge'] };
 function renderAccount(){
+  if (SZ.remote) {
+    $('accLogin').style.display = USER ? 'none' : 'block';
+    $('accMain').style.display = USER ? 'block' : 'none';
+    if (!USER) return;
+    $('accWho').textContent = USER.email;
+  }
   $('accRecip').innerHTML = S.recipients.length ? S.recipients.map(r=>`<div class="hist"><div class="ic" style="background:var(--sand)">👤</div>
     <div class="info"><b>${esc(r.name)}</b><span>${esc(r.phone)} · ${esc(zoneName(r))}${r.city?' · '+esc(r.city):''}</span></div></div>`).join('') : '<div class="empty">Aucun proche enregistré</div>';
   // Les données de démo générées par le back-office n'appartiennent pas à ce client
@@ -613,8 +654,15 @@ function addRecipientSheet(){
     <label>Téléphone</label><input class="field" id="arPhone" placeholder="+269 3XX XX XX" inputmode="tel">
     <label>Localité (Anjouan)</label><select class="field" id="arZone"></select>
     <label>Quartier / repère</label><input class="field" id="arCity" placeholder="Ex : Habomo, près de la place"></div>
-    <button class="btn" onclick="if(readNewRecipient('ar')){save();closeSheet();renderAccount();renderMoneyRecip();toast('Proche ajouté ✓')}">Enregistrer</button>`, 'recip');
+    <button class="btn" onclick="saveRecipient()">Enregistrer</button>`, 'recip');
   fillZones('arZone');
+}
+async function saveRecipient(){
+  if (!SZ.remote) { if (readNewRecipient('ar')) { save(); closeSheet(); renderAccount(); renderMoneyRecip(); toast('Proche ajouté ✓'); } return; }
+  const name=$('arName').value.trim(), phone=$('arPhone').value.trim();
+  if (!name || !phone) return toast('Renseignez le nom et le téléphone');
+  try { S.recipients.push(await SZ.addRecipient({ name, phone, zone:$('arZone').value, city:$('arCity').value.trim() })); closeSheet(); renderAccount(); renderMoneyRecip(); toast('Proche ajouté ✓'); }
+  catch (e) { toast('Enregistrement impossible : ' + e.message); }
 }
 function resetDemo(){ if(confirm('Effacer panier, historique et proches de la démo ?')){ localStorage.removeItem(KEY); location.reload(); } }
 
@@ -624,6 +672,55 @@ window.addEventListener('storage', e => {
   if (e.key === KEY || e.key === ADMIN_KEY) renderAll();
 });
 fillZones('mZone'); renderAll(); calcMoney(); renderMoneyRecip(); renderTopup();
+
+/* ---------- Mode connecté (Supabase + Stripe) ---------- */
+let USER = null, liveChannel = null;
+async function sendLoginLink(){
+  const email = $('loginEmail').value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Adresse e-mail invalide');
+  try { await SZ.signInEmail(email); toast('Lien envoyé ✓ Ouvrez votre boîte mail'); } catch (e) { toast(e.message); }
+}
+async function logout(){ await SZ.signOut(); }
+async function refreshMine(){
+  if (!USER) { S.recipients = []; S.history = []; renderAccount(); renderMoneyRecip(); return; }
+  try {
+    [S.recipients, S.history] = await Promise.all([SZ.myRecipients(), SZ.myHistory()]);
+    if (ck.recip && ck.recip !== 'new' && !S.recipients.some(r => r.id === ck.recip)) ck.recip = null;
+    if (m.recip && m.recip !== 'new' && !S.recipients.some(r => r.id === m.recip)) m.recip = null;
+  } catch (e) { toast('Erreur de chargement : ' + e.message); }
+  renderAccount(); renderMoneyRecip();
+}
+async function initRemote(){
+  document.querySelectorAll('.remote-soon').forEach(el => el.style.display = 'block');
+  $('resetBtn').style.display = 'none'; $('logoutBtn').style.display = 'inline';
+  S.recipients = []; S.history = [];
+  try { await SZ.ready; await SZ.loadCatalog(); }
+  catch (e) { toast('Serveur injoignable — réessayez plus tard'); return; }
+  fillZones('mZone'); renderAll(); renderTopup();
+  const params = new URLSearchParams(location.search);
+  SZ.onAuth(async sess => {
+    const uid = sess?.user?.id || null;
+    if ((USER?.id || null) === uid) return;
+    USER = sess ? { id:sess.user.id, email:sess.user.email } : null;
+    if (liveChannel) { SZ.client.removeChannel(liveChannel); liveChannel = null; }
+    if (USER) liveChannel = SZ.subscribeMine(USER.id, async () => { await SZ.loadCatalog(); renderAll(); refreshMine(); });
+    await refreshMine();
+  });
+  const sess = await SZ.session();
+  USER = sess ? { id:sess.user.id, email:sess.user.email } : null;
+  if (USER) liveChannel = SZ.subscribeMine(USER.id, async () => { await SZ.loadCatalog(); renderAll(); refreshMine(); });
+  await refreshMine();
+  // Retour de la page de paiement Stripe
+  if (params.get('paid')) {
+    S.cart = {}; save(); renderAll();
+    history.replaceState(null, '', location.pathname);
+    success('Paiement reçu', 'Merci ! Votre commande est confirmée. Vous suivrez sa préparation et sa livraison dans votre compte, avec la photo de remise.', esc(params.get('paid')));
+  } else if (params.get('cancelled')) {
+    history.replaceState(null, '', location.pathname);
+    toast('Paiement annulé — votre panier est conservé');
+  }
+}
+if (SZ.remote) initRemote();
 </script>
 </body>
 </html>

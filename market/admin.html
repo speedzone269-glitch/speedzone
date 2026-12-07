@@ -156,10 +156,18 @@
   <div class="box">
     <svg width="54" height="54" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a1929"/><path d="M16 32 L32 20 L48 32 L32 44 Z" fill="none" stroke="#d64545" stroke-width="4"/><circle cx="32" cy="32" r="4" fill="#c9a96e"/></svg>
     <h2>Back-office Mutsamudu</h2>
-    <p class="muted">Code d'accès équipe</p>
-    <input class="field" id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" onkeydown="if(event.key==='Enter')login()">
-    <button class="btn coral w100" style="justify-content:center;padding:12px" onclick="login()">Entrer</button>
-    <p class="muted" style="font-size:12px;margin-top:12px">Démo : code <b>1234</b></p>
+    <div id="loginDemo">
+      <p class="muted">Code d'accès équipe</p>
+      <input class="field" id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" aria-label="Code d'accès" onkeydown="if(event.key==='Enter')login()">
+      <button class="btn coral w100" style="justify-content:center;padding:12px" onclick="login()">Entrer</button>
+      <p class="muted" style="font-size:12px;margin-top:12px">Démo : code <b>1234</b></p>
+    </div>
+    <div id="loginRemote" style="display:none;text-align:left">
+      <p class="muted" style="text-align:center">Compte employé</p>
+      <input class="field w100" id="lgEmail" type="email" autocomplete="username" placeholder="E-mail" aria-label="E-mail" style="margin-top:14px;font-size:15px;letter-spacing:0;text-align:left">
+      <input class="field w100" id="lgPass" type="password" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe" style="margin:8px 0 12px;font-size:15px;letter-spacing:0;text-align:left" onkeydown="if(event.key==='Enter')login()">
+      <button class="btn coral w100" style="justify-content:center;padding:12px" onclick="login()">Se connecter</button>
+    </div>
   </div>
 </div>
 
@@ -175,7 +183,7 @@
     <div class="top">
       <div><h1 id="title">Tableau de bord</h1><div class="sub" id="today"></div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn ghost" onclick="seedDemo()">＋ Données de démo</button>
+        <button class="btn ghost demo-only" onclick="seedDemo()">＋ Données de démo</button>
         <a class="btn ghost" href="index.html" target="_blank">Appli client ↗</a>
       </div>
     </div>
@@ -255,9 +263,9 @@
     <section class="view" id="v-team">
       <div class="card"><h3>Livreurs <button class="btn sm" onclick="driverSheet()">＋ Ajouter</button></h3><div class="tw" id="teamTable"></div></div>
       <div class="card"><h3>Réglages</h3>
-        <div class="kv"><span>Code d'accès back-office</span><span><input class="field mono" id="setPin" style="width:110px" maxlength="6"> <button class="btn sm" onclick="savePin()">Changer</button></span></div>
+        <div class="kv demo-only"><span>Code d'accès back-office</span><span><input class="field mono" id="setPin" style="width:110px" maxlength="6"> <button class="btn sm" onclick="savePin()">Changer</button></span></div>
         <div class="kv"><span>Seuil d'alerte stock par défaut</span><span><input class="field" id="setLow" type="number" style="width:80px"> <button class="btn sm" onclick="saveLow()">Enregistrer</button></span></div>
-        <div class="kv"><span>Effacer les données de démo</span><button class="btn sm ghost" onclick="wipe()">Tout réinitialiser</button></div>
+        <div class="kv demo-only"><span>Effacer les données de démo</span><button class="btn sm ghost" onclick="wipe()">Tout réinitialiser</button></div>
       </div>
     </section>
   </main>
@@ -270,6 +278,8 @@
 <div id="print"></div>
 
 <script src="shared.js"></script>
+<script src="config.js"></script>
+<script src="backend.js"></script>
 <script>
 /* =========================================================
    ÉTAT
@@ -287,9 +297,11 @@ const fmtD = t => new Date(t).toLocaleString('fr-FR', { day:'2-digit', month:'2-
 const isToday = t => new Date(t).toDateString() === new Date().toDateString();
 function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2400); }
 
-function loadMarket(){ return Object.assign({ cart:{}, history:[], recipients:[] }, JSON.parse(localStorage.getItem(MARKET_KEY)||'{}')); }
+// Mode connecté : les données viennent du serveur (REMOTE) ; mode démo : du navigateur.
+const REMOTE = { history: [] };
+function loadMarket(){ return SZ.remote ? REMOTE : Object.assign({ cart:{}, history:[], recipients:[] }, JSON.parse(localStorage.getItem(MARKET_KEY)||'{}')); }
 let M = loadMarket();
-const saveM = () => localStorage.setItem(MARKET_KEY, JSON.stringify(M));
+const saveM = () => { if (!SZ.remote) localStorage.setItem(MARKET_KEY, JSON.stringify(M)); };
 
 const DEFAULT_STOCK = { p1:12, p2:8, p3:15, p4:10, e1:40, e2:25, e3:30, e4:35, e5:20, e6:0, e7:18, e8:24, e9:14,
   f1:16, f2:6, f3:20, b1:50, b2:12, b3:40, h1:45, h2:22, h3:18, k1:9, k2:14, g1:5, g2:11 };
@@ -303,8 +315,8 @@ const A = Object.assign({
   ],
   moves: [],
 }, JSON.parse(localStorage.getItem(ADMIN_KEY)||'{}'));
-const saveA = () => localStorage.setItem(ADMIN_KEY, JSON.stringify(A));
-if (!localStorage.getItem(ADMIN_KEY)) saveA();   // l'appli client lit alors le stock réel
+const saveA = () => { if (!SZ.remote) localStorage.setItem(ADMIN_KEY, JSON.stringify(A)); };
+if (!SZ.remote && !localStorage.getItem(ADMIN_KEY)) saveA();   // l'appli client lit alors le stock réel
 
 const byDate = (x,y) => y.date - x.date;
 const orders = () => M.history.filter(o => o.type === 'order').sort(byDate);
@@ -340,7 +352,7 @@ const MOBILE = ['dash','prep','routes','money','stock'];
 let current = 'dash';
 function buildNav(){
   $('side').insertAdjacentHTML('beforeend', VIEWS.map(([k,i,l]) => `<button data-v="${k}" onclick="go('${k}')"><span class="i">${i}</span>${l}<span class="n" id="n-${k}"></span></button>`).join('')
-    + `<div class="foot">Île : ${CONFIG.ISLAND}<br>Prototype — données stockées dans ce navigateur.<br><a href="PLAN.md">Plan de lancement</a></div>`);
+    + `<div class="foot">Île : ${CONFIG.ISLAND}<br>${SZ.remote ? 'Connecté au serveur.' : 'Prototype — données stockées dans ce navigateur.'}<br><a href="PLAN.md">Plan de lancement</a></div>`);
   $('mnav').innerHTML = MOBILE.map(k => { const [,i,l]=VIEWS.find(v=>v[0]===k); return `<button data-v="${k}" onclick="go('${k}')"><span class="i">${i}</span>${l.split(' ')[0]}<span class="n" id="m-${k}"></span></button>`; }).join('');
 }
 function go(v){
@@ -447,6 +459,7 @@ function openOrder(i){
     </div>`);
 }
 function cancelOrder(i){
+  if (SZ.remote) { const reason = prompt('Motif d\'annulation (penser au remboursement dans Stripe) :'); if (reason===null) return; return sync(SZ.cancelOrder(M.history[i].id, reason), 'Commande annulée — rembourser depuis Stripe'); }
   const o = M.history[i];
   const reason = prompt('Motif d\'annulation (le client sera remboursé) :'); if (reason===null) return;
   if (o.status===1) linesOf(o).forEach(l => moveStock(l.id, +l.q, 'Annulation '+o.ref));
@@ -461,6 +474,7 @@ function moveStock(id, delta, why){
   A.moves.unshift({ at:Date.now(), id, delta, why }); A.moves = A.moves.slice(0,300);
 }
 function startPrep(idx){
+  if (SZ.remote) return remoteStartPrep(idx);
   M = loadMarket();
   const list = idx ? idx.map(i=>M.history[i]) : orders().filter(o=>o.status===0);
   if (!list.length) return toast('Aucune nouvelle commande');
@@ -470,6 +484,7 @@ function startPrep(idx){
   toast(short.length ? `⚠️ Stock insuffisant : ${[...new Set(short)].join(', ')}` : `${list.length} commande(s) en préparation`);
 }
 function markReady(i){
+  if (SZ.remote) { const o = M.history[i]; return sync(SZ.updateOrder(o.id, { ready:true, readyAt:Date.now(), status: o.mode==='relay' ? 2 : 1 }), o.mode==='relay' ? 'Prête au relais — prévenir le proche par WhatsApp' : 'Prête — à affecter à une tournée'); }
   const o = M.history[i]; o.ready = true; o.readyAt = Date.now();
   if (o.mode === 'relay') { o.status = 2; toast('Prête au relais — prévenir le proche par WhatsApp'); }
   else toast('Prête — à affecter à une tournée');
@@ -531,12 +546,14 @@ function stopRow(o, live){
           :`<button class="btn sm ghost" onclick="openOrder(${i})">Détail</button>`}</div>`;
 }
 function dispatch(r){
+  if (SZ.remote) { const d = $('drv-'+r).value; const list = orders().filter(o => o.mode!=='relay' && o.status===1 && o.ready && routeOf(o)===r); return sync(Promise.all(list.map(o => SZ.updateOrder(o.id, { status:2, driver:d, outAt:Date.now() }))), `Tournée lancée avec ${d} — ${list.length} arrêt(s)`); }
   const d = $('drv-'+r).value;
   const list = orders().filter(o => o.mode!=='relay' && o.status===1 && o.ready && routeOf(o)===r);
   list.forEach(o => { o.status = 2; o.driver = d; o.outAt = Date.now(); });
   saveM(); render(); toast(`Tournée lancée avec ${d} — ${list.length} arrêt(s). Imprimez la feuille de route ci-dessous.`);
 }
 function failDelivery(i){
+  if (SZ.remote) { const why = prompt('Motif (absent, adresse introuvable, refus…) :'); if (why===null) return; return sync(SZ.updateOrder(M.history[i].id, { status:1, ready:true, driver:null, note:`Échec livraison ${fmtD(Date.now())} : ${why}` }), 'Remis en « prêt » pour une prochaine tournée'); }
   const o = M.history[i];
   const why = prompt('Motif (absent, adresse introuvable, refus…) :'); if (why===null) return;
   o.status = 1; o.ready = true; o.driver = null; o.note = `Échec livraison ${fmtD(Date.now())} : ${why}`;
@@ -579,6 +596,13 @@ function confirmDelivery(i){
   if (!name) return toast('Indiquez le nom de la personne');
   if ($('idOk') && !$('idOk').checked) return toast('Vérifiez la pièce d\'identité');
   if (!proofPhoto && !confirm('Aucune photo. Confirmer quand même ?')) return;
+  if (SZ.remote) {
+    const btn = document.querySelector('#drawer .btn.ok'); if (btn) { btn.disabled = true; btn.textContent = 'Envoi…'; }
+    return sync((async () => {
+      const path = proofPhoto ? await SZ.uploadProof(o.id, proofPhoto) : null;
+      await SZ.updateOrder(o.id, { status:3, proof:{ receiver:name, at:Date.now(), path } });
+    })(), '✓ Remise confirmée');
+  }
   o.status = 3; o.proof = { photo: proofPhoto, receiver: name, at: Date.now() };
   try { saveM(); } catch(e) { o.proof.photo = null; saveM(); toast('Photo trop lourde pour la démo — remise enregistrée sans photo'); }
   closeDrawer(); render(); toast('✓ Remise confirmée');
@@ -614,6 +638,7 @@ function renderMoney(){
       <td>${esc(o.mode)}</td><td style="text-align:right"><b>${kmf(o.kmf)}</b></td><td><button class="btn sm" onclick="paySheet(${i})">Payer</button></td></tr>`}).join('')}</table>` : '<div class="empty">Aucun transfert en attente</div>';
 }
 function findCode(){
+  if (SZ.remote) return remoteFindCode();
   const c = $('payCode').value.trim();
   const i = M.history.findIndex(o => o.type==='money' && o.code===c);
   if (i < 0) return toast('Code inconnu');
@@ -638,6 +663,7 @@ function paySheet(i, codeOk){
     <p class="muted" style="font-size:12.5px;margin-top:10px">Ne jamais payer sans le bon code et une pièce au nom du bénéficiaire.</p>`);
 }
 function pay(i){
+  if (SZ.remote) { const o = M.history[i]; if (!$('idNum').value.trim()) return toast('Saisissez le numéro de pièce d\'identité'); return sync(SZ.payTransfer(o.id, $('pc').value.trim(), $('idType').value + ' ' + $('idNum').value.trim()).then(() => { $('payCode').value=''; }), '✓ Transfert payé'); }
   const o = M.history[i];
   if ($('pc').value.trim() !== o.code) return toast('❌ Code incorrect');
   if (!$('idNum').value.trim()) return toast('Saisissez le numéro de pièce d\'identité');
@@ -661,9 +687,10 @@ function renderStock(){
     <h3 style="margin:18px 0 8px;font-size:15px">Derniers mouvements</h3>
     ${A.moves.length?`<table>${A.moves.slice(0,12).map(m=>`<tr><td>${fmtD(m.at)}</td><td>${esc(P(m.id)?.n||m.id)}</td><td style="text-align:right;color:${m.delta<0?'var(--coral)':'var(--ok)'}">${m.delta>0?'+':''}${m.delta}</td><td class="muted hide-m">${esc(m.why)}</td></tr>`).join('')}</table>`:'<div class="empty">Aucun mouvement</div>'}`;
 }
-function adj(id, d){ moveStock(id, d, 'Ajustement manuel'); saveA(); render(); }
+function adj(id, d){ if (SZ.remote) return sync(SZ.moveStock(id, d, 'Ajustement manuel')); moveStock(id, d, 'Ajustement manuel'); saveA(); render(); }
 function setStock(id){
   const v = prompt(`Stock compté pour « ${P(id).n} » :`, A.stock[id]??0); if (v===null || isNaN(+v)) return;
+  if (SZ.remote) return sync(SZ.moveStock(id, +v - (A.stock[id]??0), 'Inventaire'), 'Inventaire enregistré');
   moveStock(id, +v - (A.stock[id]??0), 'Inventaire'); saveA(); render();
 }
 function receiveSheet(){
@@ -674,6 +701,12 @@ function receiveSheet(){
 }
 function receive(){
   const ref = $('rcRef').value.trim() || 'conteneur';
+  if (SZ.remote) {
+    const rows = [...document.querySelectorAll('.stock-in')].filter(i => +i.value > 0);
+    if (!rows.length) return toast('Aucune quantité saisie');
+    const n = rows.reduce((a, i) => a + +i.value, 0);
+    return sync(Promise.all(rows.map(i => SZ.moveStock(i.dataset.id, +i.value, 'Réception ' + ref))), `+${n} unités entrées en stock`);
+  }
   let n = 0;
   document.querySelectorAll('.stock-in').forEach(inp => { const v = +inp.value; if (v > 0) { moveStock(inp.dataset.id, v, 'Réception ' + ref); n += v; } });
   if (!n) return toast('Aucune quantité saisie');
@@ -699,12 +732,13 @@ function driverSheet(){
     <button class="btn ok w100" style="justify-content:center;padding:13px" onclick="addDriver()">Ajouter</button>`);
 }
 function addDriver(){
+  if (SZ.remote) { const name=$('dn').value.trim(); if(!name) return toast('Nom requis'); return sync(SZ.addDriver({ name, phone:$('dp').value.trim(), vehicle:$('dv').value }), 'Livreur ajouté'); }
   const name=$('dn').value.trim(); if(!name) return toast('Nom requis');
   A.drivers.push({ id:'d'+Date.now(), name, phone:$('dp').value.trim(), vehicle:$('dv').value }); saveA(); closeDrawer(); render();
 }
-function delDriver(id){ if (confirm('Retirer ce livreur ?')) { A.drivers = A.drivers.filter(d=>d.id!==id); saveA(); render(); } }
+function delDriver(id){ if (confirm('Retirer ce livreur ?')) { if (SZ.remote) return sync(SZ.removeDriver(id), 'Livreur retiré'); A.drivers = A.drivers.filter(d=>d.id!==id); saveA(); render(); } }
 function savePin(){ const v=$('setPin').value.trim(); if(!/^\d{4,6}$/.test(v)) return toast('4 à 6 chiffres'); A.pin=v; saveA(); toast('Code changé'); }
-function saveLow(){ A.low = Math.max(0, +$('setLow').value||0); saveA(); render(); toast('Seuil enregistré'); }
+function saveLow(){ A.low = Math.max(0, +$('setLow').value||0); if (SZ.remote) return sync(SZ.setLowDefault(A.low), 'Seuil enregistré'); saveA(); render(); toast('Seuil enregistré'); }
 function wipe(){ if (confirm('Effacer commandes, transferts, stock et réglages de la démo ?')) { localStorage.removeItem(ADMIN_KEY); localStorage.removeItem(MARKET_KEY); location.reload(); } }
 
 /* =========================================================
@@ -737,9 +771,77 @@ function printRoute(refs, driver){
 function openDrawer(h){ $('drawer').innerHTML = h; $('drawer').classList.add('open'); $('bg').style.display='block'; }
 function closeDrawer(){ $('drawer').classList.remove('open'); $('bg').style.display='none'; }
 
-function login(){
+async function login(){
+  if (SZ.remote) {
+    try {
+      await SZ.signInPassword($('lgEmail').value.trim(), $('lgPass').value);
+      await enterRemote();
+    } catch (e) { toast('Connexion refusée : ' + e.message); }
+    return;
+  }
   if ($('pin').value === A.pin) { sessionStorage.setItem('szadmin_ok','1'); $('login').style.display='none'; render(); }
   else { toast('Code incorrect'); $('pin').value=''; }
+}
+
+/* =========================================================
+   MODE CONNECTÉ
+   ========================================================= */
+let PROFILE = null, syncing = false;
+// Fusionne les données du serveur sans changer la position des éléments déjà
+// affichés : les boutons (qui utilisent la position dans la liste) restent justes
+// même si une mise à jour arrive pendant qu'une fiche est ouverte.
+function mergeHistory(fresh){
+  const byId = new Map(REMOTE.history.map(o => [o.id, o]));
+  fresh.forEach(n => { const o = byId.get(n.id); if (o) { for (const k of Object.keys(o)) delete o[k]; Object.assign(o, n); } else REMOTE.history.push(n); });
+}
+async function refresh(){
+  try {
+    const d = await SZ.loadBackoffice();
+    mergeHistory(d.history);
+    A.stock = d.stock; A.moves = d.moves; A.drivers = d.drivers; A.low = d.low;
+    window.SZ_STOCK = d.stock;
+    M = REMOTE; render();
+  } catch (e) { toast('Erreur de chargement : ' + e.message); }
+}
+async function sync(promise, okMsg){
+  if (syncing) return toast('Opération en cours…');
+  syncing = true;
+  try { await promise; if (okMsg) toast(okMsg); }
+  catch (e) { toast('❌ ' + e.message); }
+  finally { syncing = false; closeDrawer(); await refresh(); }
+}
+async function remoteStartPrep(idx){
+  const ids = idx ? idx.map(i => M.history[i].id) : null;
+  if (!idx && !orders().some(o => o.status===0)) return toast('Aucune nouvelle commande');
+  let short = [];
+  await sync(SZ.startPreparation(ids).then(r => { short = r || []; }));
+  toast(short.length ? `⚠️ Stock insuffisant : ${short.map(s => s.name).join(', ')}` : 'Commande(s) en préparation');
+}
+async function remoteFindCode(){
+  const c = $('payCode').value.trim();
+  if (!/^\d{6}$/.test(c)) return toast('Code à 6 chiffres');
+  try {
+    const t = await SZ.findTransferByCode(c);
+    if (!t) return toast('Code inconnu');
+    if (t.status === 3) return toast('⚠️ Ce transfert a déjà été payé le ' + fmtD(t.paidAt));
+    let i = M.history.findIndex(o => o.id === t.id);
+    if (i < 0) { M.history.push(t); i = M.history.length - 1; } else Object.assign(M.history[i], { code: t.code });
+    paySheet(i, true);
+  } catch (e) { toast('❌ ' + e.message); }
+}
+async function enterRemote(){
+  PROFILE = await SZ.profile();
+  if (!PROFILE || PROFILE.role === 'client') { await SZ.signOut(); return toast('Ce compte n\'a pas accès au back-office'); }
+  $('login').style.display = 'none';
+  document.querySelector('.foot').insertAdjacentHTML('afterbegin', `<b style="color:#fff">${esc(PROFILE.full_name || PROFILE.email)}</b> · ${esc(PROFILE.role)}<br><a href="#" onclick="SZ.signOut().then(()=>location.reload());return false">Se déconnecter</a><br><br>`);
+  await refresh();
+  SZ.subscribeAll(() => { clearTimeout(window.__rt); window.__rt = setTimeout(refresh, 400); });
+}
+async function initRemote(){
+  $('loginDemo').style.display = 'none'; $('loginRemote').style.display = 'block';
+  document.querySelectorAll('.demo-only').forEach(el => el.style.display = 'none');
+  try { await SZ.ready; await SZ.loadCatalog(); } catch (e) { return toast('Serveur injoignable'); }
+  if (await SZ.session()) await enterRemote();
 }
 
 function seedDemo(){
@@ -770,7 +872,8 @@ function seedDemo(){
 /* Init */
 buildNav();
 $('today').textContent = new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' }) + ' · ' + CONFIG.ISLAND;
-if (sessionStorage.getItem('szadmin_ok')) $('login').style.display = 'none';
+if (SZ.remote) { $('login').style.display = 'grid'; initRemote(); }
+else if (sessionStorage.getItem('szadmin_ok')) $('login').style.display = 'none';
 go('dash');
 window.addEventListener('storage', e => { if (e.key === MARKET_KEY || e.key === ADMIN_KEY) { if (e.key===ADMIN_KEY) Object.assign(A, JSON.parse(e.newValue||'{}')); render(); } });
 </script>

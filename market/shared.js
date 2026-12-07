@@ -71,5 +71,5 @@ const MARKET_KEY = 'szmarket_v2';   // panier, proches, historique client (comma
 const ADMIN_KEY  = 'szadmin_v1';    // stock entrepôt, livreurs, réglages back-office
 
 /* Stock réel de l'entrepôt de Mutsamudu s'il a été saisi dans le back-office */
-function warehouseStock(){ try { return JSON.parse(localStorage.getItem(ADMIN_KEY)||'null')?.stock || null; } catch(e){ return null; } }
+function warehouseStock(){ if (window.SZ_STOCK) return window.SZ_STOCK; try { return JSON.parse(localStorage.getItem(ADMIN_KEY)||'null')?.stock || null; } catch(e){ return null; } }
 function isInStock(p){ const st = warehouseStock(); return st && p.id in st ? st[p.id] > 0 : p.stock; }

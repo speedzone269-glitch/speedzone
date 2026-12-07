@@ -138,7 +138,12 @@ Prototype utilisable sur PC, tablette ou téléphone par l'équipe de l'entrepô
 Circuit d'une commande : **Nouvelle → En préparation → Prête → En route / Au relais → Livrée / Retirée.**
 Chaque changement est visible en direct dans l'appli client, photo de remise comprise.
 
-**Limites du prototype**, à traiter lors du passage en production :
-- les données sont dans le navigateur (localStorage). Il faut une base partagée (ex. Supabase) pour que l'entrepôt, les livreurs et les clients voient les mêmes données ;
-- le code d'accès n'est pas une vraie sécurité. Il faut des comptes par employé, avec des rôles (préparateur, livreur, caissier, responsable) ;
-- les messages WhatsApp s'ouvrent manuellement (liens wa.me). À automatiser avec l'API WhatsApp Business.
+**Passage en production** (fait dans le code, à activer en suivant [`SETUP.md`](SETUP.md)) :
+- base partagée Supabase : l'entrepôt, les livreurs et les clients voient les mêmes données, en temps réel ;
+- comptes par employé avec rôles (admin, préparateur, livreur, caissier) à la place du code d'accès. Les règles sont appliquées par la base elle-même (54 tests) ;
+- paiement par carte Stripe, avec prix recalculés côté serveur. Seules les commandes payées arrivent au back-office ;
+- photos de remise stockées dans un espace privé.
+
+**Reste à faire** :
+- envoi d'argent et recharges en ligne : en attente d'un partenaire agréé ou d'un contrat d'agrégateur. Ces services sont marqués « Bientôt disponible » en mode connecté ;
+- messages WhatsApp encore ouverts manuellement (liens wa.me). À automatiser avec l'API WhatsApp Business.
