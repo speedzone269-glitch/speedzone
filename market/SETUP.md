@@ -32,6 +32,10 @@ supabase link --project-ref VOTRE_REF   # la référence figure dans l'adresse d
 
 ## 3. Créer la base
 
+**Option la plus simple, sans rien installer** : dans Supabase, ouvrez **SQL Editor → New query**. Collez **tout** le contenu de [`supabase/install.sql`](../supabase/install.sql), puis cliquez sur **Run**. Ce fichier réunit les migrations et les données de départ. Exécutez-le **une seule fois**, sur un projet neuf. Vous pouvez alors passer directement à l'étape 4 ; l'étape 2 n'est pas nécessaire pour la base.
+
+**Option avec l'outil Supabase** (étape 2) :
+
 ```bash
 supabase db push                                   # applique supabase/migrations/*.sql
 psql "$(supabase db url)" -f supabase/seed.sql     # zones, relais, catalogue, réglages
