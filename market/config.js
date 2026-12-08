@@ -11,5 +11,5 @@
    ========================================================= */
 window.SZ_CONFIG = {
   supabaseUrl: 'https://rcxyjjmpngfknsseahjg.supabase.co',   // projet Mwezipay
-  supabaseAnonKey: '',  // ex. 'eyJhbGciOi…'
+  supabaseAnonKey: 'sb_publishable_VKrSONqRnjbg4WUczFAdJw_uRA5_c9t',   // clé publique (publishable)
 };
