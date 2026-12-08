@@ -8,7 +8,7 @@
 //
 // Variables d'environnement (secrets Supabase) :
 //   STRIPE_SECRET_KEY            clé secrète Stripe (sk_test_… puis sk_live_…)
-//   SITE_URL                     ex. https://mwezipay.fr  (retour après paiement)
+//   SITE_URL                     adresse du dossier de l'appli, ex. https://mwezipay.fr (retour après paiement)
 //   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY  (fournies par Supabase)
 // =====================================================================
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -185,8 +185,8 @@ Deno.serve(async (req) => {
       metadata: { order_id: order.id, ref: order.ref },
       payment_intent_data: { metadata: { order_id: order.id, ref: order.ref } },
       expires_at: Math.floor(Date.now() / 1000) + 60 * 60, // 1 h
-      success_url: `${site}/market/index.html?paid=${encodeURIComponent(order.ref)}`,
-      cancel_url: `${site}/market/index.html?cancelled=${encodeURIComponent(order.ref)}`,
+      success_url: `${site}/index.html?paid=${encodeURIComponent(order.ref)}`,
+      cancel_url: `${site}/index.html?cancelled=${encodeURIComponent(order.ref)}`,
     });
     await db.from("orders").update({ stripe_session: session.id }).eq("id", order.id);
     return json(req, { url: session.url, ref: order.ref });

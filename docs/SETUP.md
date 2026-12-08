@@ -55,7 +55,7 @@ Le stock démarre à **0**. Saisissez-le à la première réception de conteneur
 
 Dans Supabase, allez dans **Authentication → URL Configuration** :
 - **Site URL** : l'adresse publique du site, par exemple `https://mwezipay.fr` ;
-- **Redirect URLs** : ajoutez `https://mwezipay.fr/market/index.html`.
+- **Redirect URLs** : ajoutez `https://mwezipay.fr/index.html` et `https://mwezipay.fr/**`.
 
 Dans **Authentication → Providers → Email** :
 - laissez « Email » activé : les clients reçoivent un lien de connexion, sans mot de passe à retenir ;
@@ -142,11 +142,13 @@ window.SZ_CONFIG = {
 
 > ⚠️ Ne mettez **jamais** dans ce fichier la clé `service_role` ni la clé secrète Stripe. Elles ne vont que dans `supabase secrets`.
 
-Publiez ensuite le dossier du dépôt sur l'hébergeur. Avec Netlify, par exemple : glissez-déposez le dossier, ou reliez le dépôt GitHub.
+Publiez ensuite **uniquement le dossier `market/`** sur l'hébergeur : le reste du dépôt (docs internes, prévisionnel, SQL) ne doit pas être public. Avec Netlify : *Add new project → Import an existing project → GitHub*, choisissez le dépôt et la branche, laissez la commande de build vide et mettez **`market`** comme *Publish directory*. L'appli est alors à la racine du site (`https://mwezipay.fr/`), et le back-office à `https://mwezipay.fr/admin.html`.
+
+`SITE_URL` (étape 7) est l'adresse où se trouve `index.html`, sans barre finale.
 
 ## 9. Tester de bout en bout (cartes de test Stripe)
 
-1. Ouvrez `https://mwezipay.fr/market/index.html`, puis **Compte → Recevoir un lien de connexion**.
+1. Ouvrez `https://mwezipay.fr/`, puis **Compte → Recevoir un lien de connexion**.
 2. Ajoutez des produits, choisissez un proche, puis **Payer**.
 3. Payez avec l'une de ces cartes, avec n'importe quelle date future et n'importe quel code CVC :
 
@@ -166,10 +168,10 @@ Si quelque chose bloque, consultez :
 
 ## 10. Passer en production
 
-- [ ] Compte Stripe **activé** : société immatriculée, IBAN, pièce d'identité du dirigeant (voir [`../docs/demarches.md`](../docs/demarches.md)).
+- [ ] Compte Stripe **activé** : société immatriculée, IBAN, pièce d'identité du dirigeant (voir [`demarches.md`](demarches.md)).
 - [ ] Remplacez `sk_test_` par `sk_live_` et recréez le webhook en mode live, avec son nouveau `whsec_`.
 - [ ] SMTP professionnel configuré, avec un domaine d'envoi vérifié (SPF et DKIM).
-- [ ] CGV et mentions légales relues par un avocat et publiées ([`../docs/cgv.md`](../docs/cgv.md), [`../docs/mentions-legales.md`](../docs/mentions-legales.md)).
+- [ ] CGV et mentions légales relues par un avocat et publiées ([`cgv.md`](cgv.md), [`mentions-legales.md`](mentions-legales.md)).
 - [ ] Supabase en offre **Pro** : sauvegardes quotidiennes, pas de mise en pause du projet.
 - [ ] Inventaire initial saisi dans le back-office.
 
@@ -180,7 +182,7 @@ Si quelque chose bloque, consultez :
 - guichet du back-office avec code à 6 chiffres et pièce d'identité ;
 - règles d'accès testées.
 
-Il restera à écrire la fonction serveur qui appelle l'API du partenaire une fois le contrat signé. Voir la section 4 de [`../docs/demarches.md`](../docs/demarches.md).
+Il restera à écrire la fonction serveur qui appelle l'API du partenaire une fois le contrat signé. Voir la section 4 de [`demarches.md`](demarches.md).
 
 ## Vérifier les règles d'accès (facultatif, pour un développeur)
 

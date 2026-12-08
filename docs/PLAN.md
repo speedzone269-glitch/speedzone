@@ -5,7 +5,7 @@
 Plateforme pour la diaspora comorienne (France, puis Marseille / Paris / Lyon / Réunion / Mayotte)
 qui permet d'acheter et d'envoyer facilement aux proches restés aux Comores.
 
-Prototype cliquable : [`market/index.html`](index.html) (PWA mobile, données de démo stockées dans le navigateur).
+Prototype cliquable : [`market/index.html`](../market/index.html) (PWA mobile, données de démo stockées dans le navigateur).
 
 ---
 

@@ -46,7 +46,7 @@ Cochez au fur et à mesure. Les durées sont indicatives.
 
 ## Étape 4 — Recharges (semaines 4 à 8)
 - [ ] Ouvrir un compte chez 1 ou 2 agrégateurs (Reloadly, Ding, DT One) et **vérifier la couverture réelle des opérateurs comoriens**
-- [ ] Alimenter le compte prépayé et brancher l'API sur la fonction serveur prévue (voir [`../market/SETUP.md`](../market/SETUP.md))
+- [ ] Alimenter le compte prépayé et brancher l'API sur la fonction serveur prévue (voir [`SETUP.md`](SETUP.md))
 
 ## Étape 5 — Logistique à Anjouan (mois 2 à 4)
 - [ ] Louer un entrepôt à Mutsamudu, près du port : sec, sécurisé, électricité ou groupe électrogène, chambre froide si on vend du frais
@@ -58,7 +58,7 @@ Cochez au fur et à mesure. Les durées sont indicatives.
 - [ ] ⚖️ Droits et taxes à l'importation aux Comores : obtenir la grille auprès du transitaire et l'intégrer au prix de revient
 
 ## Étape 6 — Mise en ligne technique (semaines 2 à 8)
-Détail complet dans [`../market/SETUP.md`](../market/SETUP.md).
+Détail complet dans [`SETUP.md`](SETUP.md).
 - [ ] Créer le projet **Supabase** et exécuter les scripts de base de données
 - [ ] Créer les comptes de l'équipe (responsable, préparateur, livreurs, caissier)
 - [ ] Brancher **Stripe** (clé secrète côté serveur et webhook) et tester avec des cartes de test

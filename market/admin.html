@@ -352,7 +352,7 @@ const MOBILE = ['dash','prep','routes','money','stock'];
 let current = 'dash';
 function buildNav(){
   $('side').insertAdjacentHTML('beforeend', VIEWS.map(([k,i,l]) => `<button data-v="${k}" onclick="go('${k}')"><span class="i">${i}</span>${l}<span class="n" id="n-${k}"></span></button>`).join('')
-    + `<div class="foot">Île : ${CONFIG.ISLAND}<br>${SZ.remote ? 'Connecté au serveur.' : 'Prototype — données stockées dans ce navigateur.'}<br><a href="PLAN.md">Plan de lancement</a></div>`);
+    + `<div class="foot">Île : ${CONFIG.ISLAND}<br>${SZ.remote ? 'Connecté au serveur.' : 'Prototype — données stockées dans ce navigateur.'}</div>`);
   $('mnav').innerHTML = MOBILE.map(k => { const [,i,l]=VIEWS.find(v=>v[0]===k); return `<button data-v="${k}" onclick="go('${k}')"><span class="i">${i}</span>${l.split(' ')[0]}<span class="n" id="m-${k}"></span></button>`; }).join('');
 }
 function go(v){
