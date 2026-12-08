@@ -103,11 +103,11 @@ supabase secrets set \
   STRIPE_SECRET_KEY=sk_test_xxx \
   SITE_URL=https://mwezipay.fr
 
-supabase functions deploy create-checkout
+supabase functions deploy create-checkout --no-verify-jwt
 supabase functions deploy stripe-webhook --no-verify-jwt
 ```
 
-`--no-verify-jwt` est **obligatoire** pour le webhook : c'est Stripe qui l'appelle, pas un utilisateur connecté. La sécurité repose sur la signature Stripe, vérifiée par la fonction.
+`--no-verify-jwt` (ou « Verify JWT » décoché dans le tableau de bord) est **obligatoire pour les deux fonctions** : le webhook est appelé par Stripe, protégé par la signature Stripe ; `create-checkout` vérifie elle-même la session du client, ce qui fonctionne aussi avec les nouvelles clés Supabase (`sb_publishable_…` / `sb_secret_…`), contrairement à la vérification automatique.
 
 Ensuite, déclarez le webhook dans Stripe, dans **Développeurs → Webhooks → Ajouter un endpoint** :
 - **URL** : `https://VOTRE_REF.supabase.co/functions/v1/stripe-webhook`

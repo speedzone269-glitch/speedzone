@@ -9,7 +9,7 @@
 // Variables d'environnement (secrets Supabase) :
 //   STRIPE_SECRET_KEY            clé secrète Stripe (sk_test_… puis sk_live_…)
 //   SITE_URL                     adresse du dossier de l'appli, ex. https://mwezipay.fr (retour après paiement)
-//   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY  (fournies par Supabase)
+//   SUPABASE_URL et la clé serveur (fournies automatiquement par Supabase)
 // =====================================================================
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17";
@@ -32,6 +32,17 @@ function json(req: Request, body: unknown, status = 200): Response {
     status,
     headers: { ...corsHeaders(req), "Content-Type": "application/json" },
   });
+}
+
+// Clé serveur : ancien format (SUPABASE_SERVICE_ROLE_KEY) ou nouveau (SUPABASE_SECRET_KEYS,
+// objet JSON fourni par Supabase aux projets qui utilisent les clés sb_secret_…).
+function serverKey(): string {
+  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (legacy) return legacy;
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    return keys.default ?? Object.values(keys)[0] ?? "";
+  } catch { return ""; }
 }
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") ?? "", {
@@ -57,15 +68,13 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json(req, { error: "Méthode non autorisée" }, 405);
 
   // 1. Client connecté ?
-  const authHeader = req.headers.get("Authorization") ?? "";
-  const url = Deno.env.get("SUPABASE_URL")!;
-  const userClient = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
-    global: { headers: { Authorization: authHeader } },
+  // (la fonction vérifie elle-même le jeton : elle peut être déployée sans « Verify JWT »)
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, serverKey(), {
+    auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: { user } } = await userClient.auth.getUser();
+  const { data: { user } } = token ? await db.auth.getUser(token) : { data: { user: null } };
   if (!user) return json(req, { error: "Connectez-vous pour commander" }, 401);
-
-  const db = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
   let body: Body;
   try { body = await req.json(); } catch { return json(req, { error: "Requête invalide" }, 400); }

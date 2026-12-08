@@ -14,6 +14,17 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Stripe from "npm:stripe@17";
 
+// Clé serveur : ancien format (SUPABASE_SERVICE_ROLE_KEY) ou nouveau (SUPABASE_SECRET_KEYS,
+// objet JSON fourni par Supabase aux projets qui utilisent les clés sb_secret_…).
+function serverKey(): string {
+  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (legacy) return legacy;
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    return keys.default ?? Object.values(keys)[0] ?? "";
+  } catch { return ""; }
+}
+
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") ?? "", {
   httpClient: Stripe.createFetchHttpClient(),
 });
@@ -34,7 +45,9 @@ Deno.serve(async (req) => {
     return new Response("Signature invalide", { status: 400 });
   }
 
-  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, serverKey(), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 
   const setPayment = async (orderId: string | undefined, status: "paid" | "failed" | "refunded", from: string[]) => {
     if (!orderId) return;
