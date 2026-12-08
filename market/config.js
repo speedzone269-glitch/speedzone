@@ -10,6 +10,6 @@
    la clé « service_role » ni la clé secrète Stripe.
    ========================================================= */
 window.SZ_CONFIG = {
-  supabaseUrl: '',      // ex. 'https://abcdefgh.supabase.co'
+  supabaseUrl: 'https://rcxyjjmpngfknsseahjg.supabase.co',   // projet Mwezipay
   supabaseAnonKey: '',  // ex. 'eyJhbGciOi…'
 };
