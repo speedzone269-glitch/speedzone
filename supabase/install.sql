@@ -1,9 +1,9 @@
--- SPEEDZONE — installation complète de la base (à coller dans Supabase → SQL Editor → Run)
+-- Mwezipay — installation complète de la base (à coller dans Supabase → SQL Editor → Run)
 -- Généré à partir de migrations/*.sql et seed.sql. À exécuter UNE SEULE FOIS sur un projet neuf.
 
 -- ===== migrations/20261207000001_schema.sql =====
 -- =====================================================================
--- SPEEDZONE Market — schéma de base de données (Supabase / PostgreSQL)
+-- Mwezipay — schéma de base de données (Supabase / PostgreSQL)
 -- Appli client (diaspora) + back-office de l'entrepôt de Mutsamudu.
 --
 -- Principes de sécurité :
@@ -519,7 +519,7 @@ insert into public.zones (id, name, route, fee, delay, sort) values
 on conflict (id) do update set name = excluded.name, route = excluded.route, fee = excluded.fee, delay = excluded.delay, sort = excluded.sort;
 
 insert into public.relays (name) values
-  ('Entrepôt SPEEDZONE — Mutsamudu'),
+  ('Entrepôt Mwezipay — Mutsamudu'),
   ('Point relais — Domoni'),
   ('Point relais — Ouani'),
   ('Point relais — Sima')

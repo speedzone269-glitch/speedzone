@@ -1,4 +1,6 @@
-# SPEEDZONE Market — Plan de lancement
+# Mwezipay — Plan de lancement
+
+> **Mwezipay** est la marque de la plateforme diaspora. SPEEDZONE reste l'activité de fret maritime (groupage LCL) qui l'approvisionne.
 
 Plateforme pour la diaspora comorienne (France, puis Marseille / Paris / Lyon / Réunion / Mayotte)
 qui permet d'acheter et d'envoyer facilement aux proches restés aux Comores.
@@ -51,7 +53,7 @@ propres conteneurs**, ce qui donne une meilleure marge que les concurrents qui a
   | 3 — Ouest | Sima, Bandrani, Koni-Djodjo | 48 h | 5,90 € |
   | 4 — Sud | Mrémani, Moya, Pomoni | 72 h | 6,90 – 7,90 € |
 
-- Points de retrait gratuits : entrepôt SPEEDZONE Mutsamudu, Domoni, Ouani, Sima (commerces partenaires).
+- Points de retrait gratuits : entrepôt Mwezipay de Mutsamudu, Domoni, Ouani, Sima (commerces partenaires).
 - Commencer par les **zones 1 et 2** (forte population, routes praticables), ouvrir les zones 3–4 dès que les volumes le justifient.
 - Recharge crédit via un agrégateur.
 - Paiement carte (Stripe), PayPal.

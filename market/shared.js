@@ -1,5 +1,5 @@
 /* =========================================================
-   SPEEDZONE Market — données partagées (appli client + back-office)
+   Mwezipay — données partagées (appli client + back-office)
    ========================================================= */
 const CONFIG = {
   KMF_PER_EUR: 491.96775,            // parité fixe euro / franc comorien
@@ -22,7 +22,7 @@ const CONFIG = {
   // Tournées de livraison au départ de Mutsamudu
   ROUTES: { centre:'Centre (Mutsamudu – Ouani)', nordest:'Nord-Est (Bambao – Domoni)', ouest:'Ouest (Sima – Bandrani)', sud:'Sud (Mrémani – Pomoni)' },
   SOON: ['Ngazidja (Grande Comore)', 'Mwali (Mohéli)'],
-  RELAYS: ['Entrepôt SPEEDZONE — Mutsamudu', 'Point relais — Domoni', 'Point relais — Ouani', 'Point relais — Sima'],
+  RELAYS: ['Entrepôt Mwezipay — Mutsamudu', 'Point relais — Domoni', 'Point relais — Ouani', 'Point relais — Sima'],
   FREE_DELIVERY_FROM: 60,             // livraison offerte dès (€)
   MONEY_FEES: [ [100, 4.90], [300, 7.90], [700, 12.90], [Infinity, 0.019] ], // ≤ seuil → frais fixe ; au-delà → %
   MONEY_MODE_EXTRA: { cash: 0, mobile: 0, home: 3.00 },

@@ -1,5 +1,5 @@
 /* =========================================================
-   SPEEDZONE Market — connexion au serveur
+   Mwezipay — connexion au serveur
    ---------------------------------------------------------
    Laisser vide  → MODE DÉMO : tout reste dans le navigateur (aucun vrai paiement).
    Renseigner    → MODE CONNECTÉ : comptes, base de données Supabase, paiement Stripe.

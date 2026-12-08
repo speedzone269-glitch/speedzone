@@ -1,5 +1,5 @@
 -- =====================================================================
--- SPEEDZONE Market — schéma de base de données (Supabase / PostgreSQL)
+-- Mwezipay — schéma de base de données (Supabase / PostgreSQL)
 -- Appli client (diaspora) + back-office de l'entrepôt de Mutsamudu.
 --
 -- Principes de sécurité :

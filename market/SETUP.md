@@ -54,8 +54,8 @@ Le stock démarre à **0**. Saisissez-le à la première réception de conteneur
 ## 4. Régler la connexion des clients
 
 Dans Supabase, allez dans **Authentication → URL Configuration** :
-- **Site URL** : l'adresse publique du site, par exemple `https://speedzone.example` ;
-- **Redirect URLs** : ajoutez `https://speedzone.example/market/index.html`.
+- **Site URL** : l'adresse publique du site, par exemple `https://mwezipay.fr` ;
+- **Redirect URLs** : ajoutez `https://mwezipay.fr/market/index.html`.
 
 Dans **Authentication → Providers → Email** :
 - laissez « Email » activé : les clients reçoivent un lien de connexion, sans mot de passe à retenir ;
@@ -101,7 +101,7 @@ Un compte `client` qui tente d'ouvrir `admin.html` est refusé et déconnecté.
 ```bash
 supabase secrets set \
   STRIPE_SECRET_KEY=sk_test_xxx \
-  SITE_URL=https://speedzone.example
+  SITE_URL=https://mwezipay.fr
 
 supabase functions deploy create-checkout
 supabase functions deploy stripe-webhook --no-verify-jwt
@@ -146,7 +146,7 @@ Publiez ensuite le dossier du dépôt sur l'hébergeur. Avec Netlify, par exempl
 
 ## 9. Tester de bout en bout (cartes de test Stripe)
 
-1. Ouvrez `https://speedzone.example/market/index.html`, puis **Compte → Recevoir un lien de connexion**.
+1. Ouvrez `https://mwezipay.fr/market/index.html`, puis **Compte → Recevoir un lien de connexion**.
 2. Ajoutez des produits, choisissez un proche, puis **Payer**.
 3. Payez avec l'une de ces cartes, avec n'importe quelle date future et n'importe quel code CVC :
 

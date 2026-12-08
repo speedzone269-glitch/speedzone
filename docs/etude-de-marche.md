@@ -1,4 +1,4 @@
-# Étude de marché — SPEEDZONE Market
+# Étude de marché — Mwezipay
 ### Courses, transferts, recharges et colis pour les familles d'Anjouan
 
 *Version 1 — décembre 2026. Chiffres issus de sources publiques (liste en fin de document). Les lignes marquées **[hypothèse]** sont des estimations à confirmer par une enquête terrain.*
@@ -27,7 +27,7 @@
 | **Mayotte** | 323 153 habitants au 1er janvier 2026. **48 % d'étrangers en 2017, dont 95 % de Comoriens**, soit environ 145 000 personnes **[estimation calculée]** | Les natifs d'Anjouan sont le premier groupe parmi les adultes nés hors de Mayotte (30 %) |
 | La Réunion | Communauté comorienne et mahoraise importante | Phase 2 |
 
-**Ce que ça implique pour SPEEDZONE :**
+**Ce que ça implique pour Mwezipay :**
 1. **Mayotte devrait être le premier marché d'acquisition** pour un service basé à Anjouan : liens familiaux directs, même fuseau horaire, paiement en euros. Attention toutefois : une partie de la population comorienne de Mayotte est sans titre de séjour et parfois sans carte bancaire. Il faut donc prévoir un **paiement en espèces chez des commerçants partenaires à Mamoudzou** et un **paiement par mobile money**.
 2. **En métropole**, il faut viser en priorité les **associations de villages anjouanais** (Mutsamudu, Domoni, Sima, Ouani…). C'est le canal le plus efficace et le moins cher.
 
@@ -40,7 +40,7 @@
 | Moyenne mondiale | 5,3 % du PIB | The Global Economy |
 | Premier pays d'envoi | **France**, puis Mayotte (comptée à part), Madagascar, Réunion | Diaspora for Development |
 
-**Taille du marché pour Anjouan [hypothèse] :** si les flux reçus par Anjouan suivent à peu près son poids démographique (43 %), avec une décote parce que la diaspora métropolitaine est plus liée à la Grande Comore, on obtient **85 à 120 M€ par an** envoyés vers des foyers d'Anjouan. Une bonne partie sert à acheter de la nourriture et des produits de base, c'est-à-dire exactement ce que vend SPEEDZONE Market.
+**Taille du marché pour Anjouan [hypothèse] :** si les flux reçus par Anjouan suivent à peu près son poids démographique (43 %), avec une décote parce que la diaspora métropolitaine est plus liée à la Grande Comore, on obtient **85 à 120 M€ par an** envoyés vers des foyers d'Anjouan. Une bonne partie sert à acheter de la nourriture et des produits de base, c'est-à-dire exactement ce que vend Mwezipay.
 
 | Objectif | Part captée | Volume de ventes annuel |
 |---|---|---|
@@ -70,7 +70,7 @@ Une île petite et très peuplée, c'est bon pour la livraison : on peut couvrir
 | Mobile money | **MVola** (groupe Axian / Telma) et **Huri Money** (Comores Telecom, depuis 2021), plus HOLO (Banque de Développement des Comores). La Banque Centrale encadre le mobile money depuis 2017 |
 | Interconnexion des paiements | La BCC annonçait la mise en service de **Komor Switch** en avril 2026 |
 
-**Ce que ça implique pour SPEEDZONE :**
+**Ce que ça implique pour Mwezipay :**
 - **C'est la diaspora qui commande et paie**, pas le proche aux Comores. Le faible taux d'internet local n'est donc pas un frein.
 - **Le proche doit être contacté par WhatsApp, SMS ou appel**, pas par l'appli.
 - **Facebook et WhatsApp sont les canaux marketing principaux**, côté diaspora comme côté Comores.
@@ -99,7 +99,7 @@ D'après la Banque mondiale (Remittance Prices Worldwide, corridor France → Co
 - acteurs présents : **Western Union** (y compris via La Banque Postale), **MoneyGram**, **Ria**, **Remitly**, et aussi **Taptap Send** (souvent sans frais, rémunéré sur le taux de change) ;
 - réception en espèces ou sur compte, souvent en moins d'une heure.
 
-**Ce que ça implique pour SPEEDZONE :** il est très difficile de gagner de l'argent sur le transfert seul. Il faut :
+**Ce que ça implique pour Mwezipay :** il est très difficile de gagner de l'argent sur le transfert seul. Il faut :
 - le proposer **via un partenaire agréé**, à prix compétitif ;
 - s'en servir pour **créer le compte client** et le faire revenir ;
 - **le lier aux courses**, par exemple : « envoyez 100 € et ajoutez un pack riz et huile livré pour 25 € ».

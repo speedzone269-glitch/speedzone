@@ -8,7 +8,7 @@
 //
 // Variables d'environnement (secrets Supabase) :
 //   STRIPE_SECRET_KEY            clé secrète Stripe (sk_test_… puis sk_live_…)
-//   SITE_URL                     ex. https://market.speedzone.fr  (retour après paiement)
+//   SITE_URL                     ex. https://mwezipay.fr  (retour après paiement)
 //   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY  (fournies par Supabase)
 // =====================================================================
 import { createClient } from "npm:@supabase/supabase-js@2";

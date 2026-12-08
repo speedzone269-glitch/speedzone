@@ -1,5 +1,5 @@
 /* =========================================================
-   SPEEDZONE Market — accès au serveur (Supabase)
+   Mwezipay — accès au serveur (Supabase)
    Utilisé par l'appli client (index.html) et le back-office (admin.html).
    Si config.js est vide, SZ.remote = false et les applis restent en mode démo.
 

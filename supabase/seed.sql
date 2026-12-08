@@ -17,7 +17,7 @@ insert into public.zones (id, name, route, fee, delay, sort) values
 on conflict (id) do update set name = excluded.name, route = excluded.route, fee = excluded.fee, delay = excluded.delay, sort = excluded.sort;
 
 insert into public.relays (name) values
-  ('Entrepôt SPEEDZONE — Mutsamudu'),
+  ('Entrepôt Mwezipay — Mutsamudu'),
   ('Point relais — Domoni'),
   ('Point relais — Ouani'),
   ('Point relais — Sima')

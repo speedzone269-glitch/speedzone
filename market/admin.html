@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0a1929">
 <meta name="robots" content="noindex">
-<title>Back-office Mutsamudu — SPEEDZONE Market</title>
+<title>Back-office Mutsamudu — Mwezipay</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23d64545'/><path d='M16 32 L32 20 L48 32 L32 44 Z' fill='none' stroke='%23fff' stroke-width='4'/></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -175,7 +175,7 @@
   <aside id="side">
     <div class="brand">
       <svg width="36" height="36" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#16385c"/><path d="M16 32 L32 20 L48 32 L32 44 Z" fill="none" stroke="#d64545" stroke-width="4"/><circle cx="32" cy="32" r="4" fill="#c9a96e"/></svg>
-      <div><b>SPEEDZONE</b><small>Entrepôt Mutsamudu</small></div>
+      <div><b>Mwezipay</b><small>Entrepôt Mutsamudu</small></div>
     </div>
   </aside>
 
@@ -431,8 +431,8 @@ function openOrder(i){
   const o = M.history[i]; if (!o) return;
   const z = Z(o.zone);
   const msgNotify = o.mode==='relay'
-    ? `Bonjour ${o.to}, votre commande SPEEDZONE ${o.ref} est prête au ${o.relay}. Présentez ce message pour la retirer.`
-    : `Bonjour ${o.to}, ici SPEEDZONE Market. Nous vous livrons une commande (${o.ref}) envoyée par votre famille. Notre livreur vous appellera avant de passer.`;
+    ? `Bonjour ${o.to}, votre commande Mwezipay ${o.ref} est prête au ${o.relay}. Présentez ce message pour la retirer.`
+    : `Bonjour ${o.to}, ici Mwezipay. Nous vous livrons une commande (${o.ref}) envoyée par votre famille. Notre livreur vous appellera avant de passer.`;
   openDrawer(`<div class="dh"><h2>${o.ref}</h2><button class="x" onclick="closeDrawer()">×</button></div>
     <div class="card">
       <div class="kv"><span>Statut</span>${stBadge(o)}</div>
@@ -541,7 +541,7 @@ function stopRow(o, live){
   const n = linesOf(o).reduce((a,l)=>a+l.q,0);
   return `<div class="stop"><div class="info"><b>${esc(o.to)} <span class="mono muted" style="font-weight:400">${o.ref}</span></b>
     <span>📍 ${esc(z?.n||'')} — ${esc(o.city||'')} · ☎ ${esc(o.phone||'')} · ${n} article(s)</span></div>
-    ${o.phone?`<a class="btn sm wa" target="_blank" href="${waLink(o.phone, `Bonjour ${o.to}, votre livreur SPEEDZONE arrive bientôt avec votre commande ${o.ref}.`)}">WhatsApp</a>`:''}
+    ${o.phone?`<a class="btn sm wa" target="_blank" href="${waLink(o.phone, `Bonjour ${o.to}, votre livreur Mwezipay arrive bientôt avec votre commande ${o.ref}.`)}">WhatsApp</a>`:''}
     ${live?`<button class="btn sm ghost" onclick="failDelivery(${i})">Échec</button><button class="btn sm ok" onclick="deliverSheet(${i})">✓ Remis</button>`
           :`<button class="btn sm ghost" onclick="openOrder(${i})">Détail</button>`}</div>`;
 }
@@ -618,7 +618,7 @@ function renderRelay(){
     return `<div class="route"><div class="route-h"><b>🏪 ${esc(r)}</b><span class="muted">${l.length} en attente</span></div>
       ${l.map(o=>{const i=M.history.indexOf(o);const days=Math.floor((Date.now()-(o.readyAt||o.date))/864e5);return `<div class="stop"><div class="info"><b>${esc(o.to)} <span class="mono muted" style="font-weight:400">${o.ref}</span></b>
         <span>☎ ${esc(o.phone||'')} · prête depuis ${days} j ${days>=3?'<b class="low">— relancer</b>':''}</span></div>
-        ${o.phone?`<a class="btn sm wa" target="_blank" href="${waLink(o.phone, `Bonjour ${o.to}, votre commande SPEEDZONE ${o.ref} vous attend au ${o.relay}.`)}">Relancer</a>`:''}
+        ${o.phone?`<a class="btn sm wa" target="_blank" href="${waLink(o.phone, `Bonjour ${o.to}, votre commande Mwezipay ${o.ref} vous attend au ${o.relay}.`)}">Relancer</a>`:''}
         <button class="btn sm ok" onclick="deliverSheet(${i})">✓ Retirée</button></div>`}).join('') || '<div class="stop muted">—</div>'}</div>`;
   }).join('');
 }
@@ -745,7 +745,7 @@ function wipe(){ if (confirm('Effacer commandes, transferts, stock et réglages 
    IMPRESSION
    ========================================================= */
 function doPrint(html){ $('print').innerHTML = html; window.print(); }
-const printHead = t => `<h1>SPEEDZONE Market — ${t}</h1><div>Entrepôt Mutsamudu · ${new Date().toLocaleString('fr-FR')}</div>`;
+const printHead = t => `<h1>Mwezipay — ${t}</h1><div>Entrepôt Mutsamudu · ${new Date().toLocaleString('fr-FR')}</div>`;
 function printPicking(){
   const list = orders().filter(o=>o.status===1 && !o.ready);
   doPrint(printHead('Bon de prélèvement') + `<p>${list.length} commande(s) : ${list.map(o=>o.ref).join(', ')}</p>

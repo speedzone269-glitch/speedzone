@@ -1,4 +1,4 @@
-# Mentions légales et confidentialité — SPEEDZONE Market
+# Mentions légales et confidentialité — Mwezipay
 
 > **BROUILLON — à compléter et à faire relire avant publication.**
 

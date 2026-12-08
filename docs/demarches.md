@@ -1,4 +1,4 @@
-# Feuille de route de réalisation — SPEEDZONE Market (Anjouan)
+# Feuille de route de réalisation — Mwezipay (Anjouan)
 
 Tout ce qu'il faut faire, dans l'ordre, pour passer du prototype à de vraies commandes.
 Cochez au fur et à mesure. Les durées sont indicatives.
@@ -19,10 +19,10 @@ Cochez au fur et à mesure. Les durées sont indicatives.
 
 ## Étape 1 — Structure juridique (semaines 3 à 8)
 - [ ] ⚖️ Choisir le montage. Deux options :
-  - activité « Market » logée dans la société SPEEDZONE existante ;
+  - activité Mwezipay logée dans la société SPEEDZONE existante ;
   - ou création d'une **SAS dédiée** en France, pour encaisser les paiements, plus une **structure locale aux Comores** (succursale, SARL ou partenaire contractuel) pour le stock, les salariés et la livraison
 - [ ] ⚖️ Vérifier aux Comores : registre du commerce, patente, autorisation d'importer et de vendre des denrées, droit du travail local (contrats livreurs et préparateurs)
-- [ ] Déposer la marque **SPEEDZONE Market** à l'INPI (France). Envisager aussi l'OAPI ou un dépôt national aux Comores
+- [ ] Déposer la marque **Mwezipay** à l'INPI (vérifier d'abord sa disponibilité sur data.inpi.fr et le nom de domaine) (France). Envisager aussi l'OAPI ou un dépôt national aux Comores
 - [ ] Réserver le nom de domaine et les comptes Facebook, Instagram, TikTok et WhatsApp Business
 - [ ] Ouvrir un compte bancaire professionnel en France et un compte en francs comoriens à Anjouan (pour payer les salaires et achats locaux et alimenter la caisse des transferts)
 - [ ] Souscrire une assurance responsabilité civile professionnelle, une assurance des marchandises stockées et une assurance des véhicules
