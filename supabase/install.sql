@@ -256,6 +256,14 @@ alter table public.orders       enable row level security;
 alter table public.order_lines  enable row level security;
 alter table public.transfers    enable row level security;
 
+-- Accès de l'API aux tables, donné explicitement : l'installation fonctionne même
+-- si l'option « Accorder automatiquement l'accès API aux nouvelles tables » est
+-- décochée à la création du projet. Ce sont les règles RLS ci-dessous qui
+-- limitent ensuite ce que chacun peut voir ou modifier.
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to anon, authenticated, service_role;
+grant usage, select on all sequences in schema public to anon, authenticated, service_role;
+
 -- Profils
 create policy "profil : lire le sien, ou tout pour l'équipe" on public.profiles
   for select using (id = auth.uid() or public.is_staff());
