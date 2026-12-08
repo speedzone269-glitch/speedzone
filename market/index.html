@@ -315,7 +315,7 @@
       </div>
       <div id="accMain">
       <div class="panel flex" style="gap:14px;justify-content:flex-start">
-        <div style="width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--brass);display:grid;place-items:center;font-weight:700;font-size:20px">SZ</div>
+        <div style="width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--brass);display:grid;place-items:center;font-weight:700;font-size:20px" id="accAvatar">MW</div>
         <div style="flex:1;min-width:0"><b style="font-size:17px">Mon compte</b><div class="sub" id="accWho">Client diaspora · France</div></div>
         <button class="link" id="logoutBtn" style="display:none" onclick="logout()">Se déconnecter</button>
       </div>
@@ -619,6 +619,7 @@ function renderAccount(){
     $('accMain').style.display = USER ? 'block' : 'none';
     if (!USER) return;
     $('accWho').textContent = USER.email;
+    $('accAvatar').textContent = (USER.email || '?').slice(0, 2).toUpperCase();
   }
   $('accRecip').innerHTML = S.recipients.length ? S.recipients.map(r=>`<div class="hist"><div class="ic" style="background:var(--sand)">👤</div>
     <div class="info"><b>${esc(r.name)}</b><span>${esc(r.phone)} · ${esc(zoneName(r))}${r.city?' · '+esc(r.city):''}</span></div></div>`).join('') : '<div class="empty">Aucun proche enregistré</div>';
