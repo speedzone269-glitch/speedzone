@@ -502,8 +502,9 @@ async function placeOrderRemote(){
   } else payload.recipient_id = ck.recip;
   const btn = document.querySelector('#sheet .btn'); if (btn) { btn.disabled = true; btn.textContent = 'Redirection vers le paiement…'; }
   try {
-    const { url } = await SZ.checkout(payload);
+    const { url, ref } = await SZ.checkout(payload);
     save();                       // le panier est vidé au retour, une fois le paiement confirmé
+    localStorage.setItem(PENDING_KEY, JSON.stringify({ ref, at: Date.now() }));
     location.href = url;          // page de paiement sécurisée Stripe
   } catch (e) {
     toast(e.message); if (btn) { btn.disabled = false; btn.textContent = 'Réessayer le paiement'; }
@@ -676,6 +677,21 @@ fillZones('mZone'); renderAll(); calcMoney(); renderMoneyRecip(); renderTopup();
 
 /* ---------- Mode connecté (Supabase + Stripe) ---------- */
 let USER = null, liveChannel = null;
+const PENDING_KEY = 'mwz_pending_payment';
+// Paiement lancé mais retour Stripe non reçu (onglet fermé, retour arrière…) :
+// dès que la commande apparaît « payée » dans l'historique, on vide le panier.
+function settlePending(){
+  let p; try { p = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null'); } catch { p = null; }
+  if (!p) return;
+  const o = S.history.find(h => h.ref === p.ref);
+  if (o && o.payment === 'paid') {
+    localStorage.removeItem(PENDING_KEY);
+    S.cart = {}; save(); renderAll();
+    toast(`Commande ${p.ref} payée ✓ — panier vidé`);
+  } else if ((o && o.payment === 'failed') || Date.now() - p.at > 2 * 3600e3) {
+    localStorage.removeItem(PENDING_KEY);   // paiement abandonné : on garde le panier
+  }
+}
 async function sendLoginLink(){
   const email = $('loginEmail').value.trim();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Adresse e-mail invalide');
@@ -690,6 +706,7 @@ async function refreshMine(){
     if (m.recip && m.recip !== 'new' && !S.recipients.some(r => r.id === m.recip)) m.recip = null;
   } catch (e) { toast('Erreur de chargement : ' + e.message); }
   renderAccount(); renderMoneyRecip();
+  if (!new URLSearchParams(location.search).get('paid')) settlePending();
 }
 async function initRemote(){
   document.querySelectorAll('.remote-soon').forEach(el => el.style.display = 'block');
@@ -713,10 +730,12 @@ async function initRemote(){
   await refreshMine();
   // Retour de la page de paiement Stripe
   if (params.get('paid')) {
+    localStorage.removeItem(PENDING_KEY);
     S.cart = {}; save(); renderAll();
     history.replaceState(null, '', location.pathname);
     success('Paiement reçu', 'Merci ! Votre commande est confirmée. Vous suivrez sa préparation et sa livraison dans votre compte, avec la photo de remise.', esc(params.get('paid')));
   } else if (params.get('cancelled')) {
+    localStorage.removeItem(PENDING_KEY);
     history.replaceState(null, '', location.pathname);
     toast('Paiement annulé — votre panier est conservé');
   }
